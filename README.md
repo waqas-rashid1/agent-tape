@@ -19,7 +19,7 @@ AgentTape records a coding-agent run into a portable, sealed `.tape.jsonl` file.
 > Keep Langfuse for traces. Keep Inngest if you need durable execution.
 > Add AgentTape when you need to replay a coding failure exactly and prove the fix in CI.
 
-**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. Source installation works today. Use [release notes](https://github.com/waqas-rashid1/agent-tape/releases) to check whether downloadable packages or npm publication are available; no registry release is implied by this README. Review the [limits](#limits-you-should-know) before adopting.
+**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.1.0](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.0) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
 
 ## Try it in three steps
 
@@ -157,7 +157,14 @@ CLI exit codes are **0** for a successful operation/fix, **1** for failure/diffe
 
 ## Add it to your workflow
 
-AgentTape is a local library/CLI. Install it in your application or CI runner; there is no server to deploy. Start from source, or install both matching package tarballs from an available GitHub Release. npm installation becomes available after publication is configured.
+AgentTape is a local library/CLI. Install it in your application or CI runner; there is no server to deploy. Install the published packages in your Node.js 22/24 project:
+
+```sh
+npm install --save-exact @agent-tape/core@0.1.0 @agent-tape/cli@0.1.0
+npx agenttape --version
+```
+
+Commit your lockfile for CI. Source installation and matching GitHub Release tarballs are also supported.
 
 - [Installation and release tarballs](docs/getting-started.md#install-a-release-without-the-monorepo)
 - [Tested GitHub Actions recipe and artifact handling](docs/ci.md)

@@ -4,6 +4,12 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Changed
+
+- README, installation guides and roadmap now reflect verified GitHub/npm availability and distinguish the remaining OIDC publication gate.
+
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - TypeScript `@agent-tape/core` with six generic I/O wrappers, live capture, full/partial/counterfactual replay and strict-default matching.

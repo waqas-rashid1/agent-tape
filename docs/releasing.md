@@ -2,6 +2,10 @@
 
 The repository uses one version for root, @agent-tape/core and @agent-tape/cli, with an exact CLI dependency on core. Core supports ESM on Node 22/24. Releases are explicit maintainer actions after protected-main review and passing CI.
 
+## Current release status
+
+As of 2026-12-24, version 0.1.0 is published on GitHub and npm. Downloaded assets and fresh public npm installations passed CLI, TypeScript and replay-verdict checks. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. Initial publication was interactive; the first actual OIDC publication and provenance verification remain a future-version release gate. The first-time steps below are retained for recovery and ownership handover.
+
 ## Maintainer preparation
 
 1. Confirm the intended source is on main, all portability/required checks pass, and there are no unresolved correctness issues.

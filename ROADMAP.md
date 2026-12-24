@@ -14,14 +14,15 @@ Sequential, awaited JSON boundaries on Node 22/24; frozen replay; strict matchin
 - [x] Atomic no-overwrite artifacts and bounded UTF-8/schema reads.
 - [x] Source installation, API, workflow, troubleshooting and contribution guides.
 - [x] Automated package assembly and GitHub/npm release workflows.
-- [ ] Confirm Linux/macOS/Windows Node 22/24 CI for the readiness PR.
-- [ ] Review and merge the readiness PR under main protection.
-- [ ] Publish the first GitHub Release and verify downloaded assets.
+- [x] Confirm Linux/macOS/Windows Node 22/24 CI for the readiness PR.
+- [x] Merge readiness PR #2 after all checks pass, using the owner-approved one-time admin exception; restore review and admin protection.
+- [x] Publish the first GitHub Release and verify downloaded assets.
 - [x] Owner created npm organization agent-tape with npm account waqas-rashid; package scope updated to @agent-tape/\*.
-- [ ] Owner enables npm 2FA, publishes initial packages and configures trusted publishers.
-- [ ] Execute first automated npm publish and verify public installation.
+- [x] Owner enables npm 2FA, publishes initial packages and configures trusted publishers.
+- [x] Verify public npm installation, CLI, TypeScript declarations and replay verdicts for 0.1.0.
+- [ ] Execute the first actual GitHub OIDC npm publication and verify provenance on a future version. Re-running a workflow that skips existing versions does not satisfy this gate.
 
-These unchecked gates must not be described as completed production validation. Update this list when evidence exists.
+Release status verified on 2026-12-24. See [v0.1.0 release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.0). The unchecked OIDC gate must not be described as completed production validation.
 
 ## Next contributions
 
