@@ -16,9 +16,14 @@ export interface Failure {
   assertionId: string | null;
   signature: string;
 }
-export type Outcome =
-  | { ok: true; value: Json }
-  | { ok: false; error: { name: string; message: string; failure: Failure } };
+export interface RecordedError {
+  name: string;
+  message: string;
+  failure: Failure;
+  builtinType?: string;
+  properties?: Record<string, Json>;
+}
+export type Outcome = { ok: true; value: Json } | { ok: false; error: RecordedError };
 export interface Header {
   type: 'header';
   version: 1;
@@ -155,11 +160,71 @@ export function failureSignature(
     signature: hash({ errorClass, span, routeSuffix, assertionId }),
   };
 }
+function errorClass(error: Error): string {
+  if (typeof error.name === 'string' && error.name && error.name !== 'Error') return error.name;
+  return error.constructor?.name || 'Error';
+}
+const builtinErrors: Record<string, ErrorConstructor> = {
+  Error,
+  TypeError,
+  RangeError,
+  ReferenceError,
+  SyntaxError,
+  URIError,
+  EvalError,
+};
+const reservedErrorProperties = new Set([
+  'name',
+  'message',
+  'stack',
+  'cause',
+  'constructor',
+  'prototype',
+  '__proto__',
+]);
+function serializeError(error: unknown, failure: Failure): RecordedError {
+  const result: RecordedError = {
+    name:
+      error instanceof Error && typeof error.name === 'string' ? error.name : failure.errorClass,
+    message: error instanceof Error ? error.message : String(error),
+    failure,
+  };
+  if (!(error instanceof Error)) return result;
+  for (const [name, constructor] of Object.entries(builtinErrors))
+    if (error.constructor === constructor) result.builtinType = name;
+  const entries: [string, Json][] = [];
+  for (const key of Object.keys(error)) {
+    if (['name', 'message', 'stack', 'cause'].includes(key)) continue;
+    if (reservedErrorProperties.has(key)) throw new Error('Unsupported error property: ' + key);
+    const descriptor = Object.getOwnPropertyDescriptor(error, key)!;
+    if (descriptor.get || descriptor.set) throw new Error('Error accessors are unsupported');
+    entries.push([key, clone(descriptor.value) as Json]);
+  }
+  if (entries.length) result.properties = Object.fromEntries(entries);
+  return result;
+}
+function restoreError(recorded: RecordedError): Error {
+  // Legacy v1 records omit builtinType and retain their original generic Error behavior.
+  const Constructor =
+    recorded.builtinType && Object.hasOwn(builtinErrors, recorded.builtinType)
+      ? builtinErrors[recorded.builtinType]!
+      : Error;
+  const error = new Constructor(recorded.message);
+  error.name = recorded.name;
+  for (const [key, value] of Object.entries(recorded.properties ?? {}))
+    Object.defineProperty(error, key, {
+      value: clone(value),
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
+  return error;
+}
 const tagged = new WeakMap<object, Failure>();
 function failureOf(error: unknown, span = 'orchestration', context: CallContext = {}): Failure {
   if (typeof error === 'object' && error !== null && tagged.has(error)) return tagged.get(error)!;
   return failureSignature(
-    error instanceof Error ? error.name : 'ThrownValue',
+    error instanceof Error ? errorClass(error) : 'ThrownValue',
     span,
     context.routeSuffix ?? '',
     context.assertionId ?? null,
@@ -169,7 +234,12 @@ function failureOf(error: unknown, span = 'orchestration', context: CallContext 
 export function tagFailure<T extends Error>(error: T, span: string, context: CallContext = {}): T {
   tagged.set(
     error,
-    failureSignature(error.name, span, context.routeSuffix ?? '', context.assertionId ?? null),
+    failureSignature(
+      errorClass(error),
+      span,
+      context.routeSuffix ?? '',
+      context.assertionId ?? null,
+    ),
   );
   return error;
 }
@@ -289,6 +359,8 @@ export class Session {
         // Reserve this boundary through a microtask even when its outcome is frozen.
         await Promise.resolve();
         let outcome: Outcome;
+        let caughtLiveError = false;
+        let originalError: unknown;
         if (this.mode === 'live' || (this.mode === 'partial' && kind === 'llm')) {
           let value: O;
           try {
@@ -296,14 +368,16 @@ export class Session {
             outcome = { ok: true, value: null };
           } catch (error) {
             const failure = failureOf(error, name, context);
-            outcome = {
-              ok: false,
-              error: {
-                name: failure.errorClass,
-                message: error instanceof Error ? error.message : String(error),
-                failure,
-              },
-            };
+            caughtLiveError = true;
+            originalError = error;
+            try {
+              outcome = { ok: false, error: serializeError(error, failure) };
+            } catch (encodingError) {
+              return this.reject(
+                name,
+                `Unsupported error metadata for ${name}: ${String(encodingError)}`,
+              );
+            }
           }
           if (outcome.ok) {
             try {
@@ -323,8 +397,12 @@ export class Session {
           outcome: clone(outcome),
         });
         if (!outcome.ok) {
-          const error = new Error(outcome.error.message);
-          error.name = outcome.error.name;
+          if (caughtLiveError) {
+            if (originalError && typeof originalError === 'object')
+              tagged.set(originalError, outcome.error.failure);
+            throw originalError;
+          }
+          const error = restoreError(outcome.error);
           tagged.set(error, outcome.error.failure);
           throw error;
         }
@@ -515,11 +593,32 @@ function validateOutcome(o: Outcome): void {
       !o.error ||
       typeof o.error.name !== 'string' ||
       typeof o.error.message !== 'string' ||
-      !o.error.failure ||
-      o.error.name !== o.error.failure.errorClass
+      !o.error.failure
     )
       throw new Error('Invalid recorded error');
-    exactKeys(o.error, ['name', 'message', 'failure']);
+    exactKeys(o.error, [
+      'name',
+      'message',
+      'failure',
+      ...['builtinType', 'properties'].filter((key) => Object.hasOwn(o.error, key)),
+    ]);
+    if (
+      o.error.builtinType !== undefined &&
+      (typeof o.error.builtinType !== 'string' ||
+        !Object.hasOwn(builtinErrors, o.error.builtinType))
+    )
+      throw new Error('Invalid built-in error type');
+    if (Object.hasOwn(o.error, 'properties')) {
+      if (
+        !o.error.properties ||
+        typeof o.error.properties !== 'object' ||
+        Array.isArray(o.error.properties)
+      )
+        throw new Error('Invalid error properties');
+      for (const key of Object.keys(o.error.properties))
+        if (reservedErrorProperties.has(key)) throw new Error('Reserved error property');
+      canonical(o.error.properties);
+    }
     validateFailure(o.error.failure);
   }
 }

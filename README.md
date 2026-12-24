@@ -179,7 +179,7 @@ Built for TypeScript/Node coding agents that edit repositories, run tests and ca
 
 - All nondeterministic I/O must be wrapped. Imports and unwrapped code execute with your permissions; this is not a sandbox.
 - Calls must be sequential and awaited. Nested/concurrent calls and unfinished calls fail closed; callers remain responsible for awaiting completed promises.
-- Boundaries accept lossless JSON. Encode binary, collect streams, and return shell stdout/stderr/exit status explicitly. Original custom error prototypes are not restored.
+- Boundaries accept lossless JSON. Encode binary, collect streams, and return shell stdout/stderr/exit status explicitly. Live capture preserves original exceptions; replay restores supported built-in errors and enumerable JSON error fields such as code. Custom prototypes, stacks and cause chains are not restored.
 - Frozen writes do not modify your filesystem. Subsequent reads must also be wrapped.
 - Recording buffers a completed run in memory. There is no crash-recovery journal. File limit: 64 MiB; call limit: 100000; JSON nesting limit: 100.
 - File publication is atomic and exclusive and requires a filesystem with hard-link support. POSIX tapes are created with mode 0600.

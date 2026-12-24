@@ -14,6 +14,8 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ### Changed
 
+- Live capture preserves original exceptions; new tapes retain native error prototypes and JSON error fields for faithful retry/error handling. Custom error subclasses have distinct failure fingerprints.
+
 - Package scope changed from the original proposal to @agent-tape/\*, matching the owner-created npm organization agent-tape. CLI and tape extension are unchanged.
 
 - CLI execution now uses a separate worker per orchestration, with deadlines, bounded logs and JSON-only stdout.

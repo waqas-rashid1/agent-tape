@@ -221,3 +221,104 @@ test('reader rejects a BOM prepended after sealing instead of silently stripping
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+test('custom Error subclasses keep distinct failure classes without overriding name', async () => {
+  class FirstFailure extends Error {}
+  class SecondFailure extends Error {}
+  const baseline = () => {
+    throw new FirstFailure('same message');
+  };
+  const candidate = () => {
+    throw new SecondFailure('same message');
+  };
+  const tape = await record(baseline);
+  assert.equal(tape.result.failure.errorClass, 'FirstFailure');
+  assert.equal((await verify(tape, baseline, baseline)).verdict, 'still_failing');
+  assert.equal((await verify(tape, baseline, candidate)).verdict, 'diverged');
+  const { tagFailure } = await import('@agent-tape/core');
+  const tagged = await record(() => {
+    throw tagFailure(new FirstFailure(), 'custom.span');
+  });
+  assert.equal(tagged.result.failure.errorClass, 'FirstFailure');
+});
+
+test('live capture preserves error identity and frozen replay preserves JSON error codes', async () => {
+  const original = Object.assign(new Error('missing'), {
+    code: 'ENOENT',
+    errno: -2,
+    path: 'fixture',
+  });
+  let capturing = true;
+  const baseline = async (s) => {
+    try {
+      await s.wrapFs('fs.read', () => {
+        throw original;
+      })(null);
+    } catch (error) {
+      if (capturing) assert.equal(error, original);
+      assert.equal(error.code, 'ENOENT');
+      assert.equal(error.errno, -2);
+      assert.equal(error.path, 'fixture');
+    }
+    throw new TypeError('later parser failure');
+  };
+  const tape = await record(baseline);
+  capturing = false;
+  assert.equal(tape.calls[0].outcome.error.properties.code, 'ENOENT');
+  assert.equal((await verify(tape, baseline, baseline)).verdict, 'still_failing');
+});
+test('frozen built-in errors retain instanceof behavior, with distinct public name and class identity', async () => {
+  const baseline = async (s) => {
+    try {
+      await s.wrapTool('parse', () => {
+        throw new SyntaxError('invalid');
+      })(null);
+    } catch (error) {
+      assert.ok(error instanceof SyntaxError);
+    }
+    throw new Error('later');
+  };
+  const tape = await record(baseline);
+  assert.equal((await verify(tape, baseline, baseline)).verdict, 'still_failing');
+  class CustomFailure extends Error {}
+  const custom = await record((s) =>
+    s.wrapTool('custom', () => {
+      throw new CustomFailure('custom');
+    })(null),
+  );
+  assert.equal(custom.calls[0].outcome.error.name, 'Error');
+  assert.equal(custom.result.failure.errorClass, 'CustomFailure');
+  assert.doesNotThrow(() => parseTape(sealTape(custom)));
+});
+test('unsupported or unsafe error metadata fails closed instead of being silently discarded', async () => {
+  await assert.rejects(
+    record(async (s) => {
+      try {
+        await s.wrapTool('request', () => {
+          throw Object.assign(new Error('failed'), { response: new Date() });
+        })(null);
+      } catch {}
+    }),
+    /Unsupported error metadata for request/,
+  );
+  const tape = await record((s) =>
+    s.wrapTool('read', () => {
+      throw new Error('failure');
+    })(null),
+  );
+  for (const mutate of [
+    (t) => {
+      t.calls[0].outcome.error.builtinType = 'Function';
+    },
+    (t) => {
+      t.calls[0].outcome.error.properties = JSON.parse('{"__proto__":{"polluted":true}}');
+    },
+    (t) => {
+      t.calls[0].outcome.error.properties = [];
+    },
+  ]) {
+    const invalid = structuredClone(tape);
+    mutate(invalid);
+    assert.throws(() => sealTape(invalid));
+  }
+});

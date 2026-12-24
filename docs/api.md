@@ -39,7 +39,7 @@ Results contain `verdict` and `message`; unrecorded calls also include exact `ca
 
 `failureSignature(errorClass, span, routeSuffix = '', assertionId = null)` returns a stable descriptor and fingerprint. `tagFailure(error, span, context?)` attaches this identity to an Error before it is thrown. Untagged orchestration failures use span `orchestration`. Messages and stacks are excluded from the signature.
 
-`TapeBoundaryError` carries the exact `callName`. Sessions retain violations even when the agent catches the thrown error. Replayed tool exceptions are Error instances with recorded name/message and signature, not the original custom prototype.
+`TapeBoundaryError` carries the exact `callName`. Sessions retain violations even when the agent catches the thrown error. Live capture rethrows the original exception after recording it. Replay restores Error, TypeError, RangeError, ReferenceError, SyntaxError, URIError and EvalError prototypes for new tapes, plus the public name/message, failure identity and enumerable JSON properties (for example code, errno, path and syscall). Custom prototypes, inherited properties, stacks and cause chains are not restored. Non-Error throws are not portable error contracts; prefer Error objects or explicit JSON error outcomes. Unsupported enumerable error metadata fails recording instead of being silently discarded. Legacy v1 error records without builtinType retain their generic Error replay behavior.
 
 ## Persistence and comparison
 
