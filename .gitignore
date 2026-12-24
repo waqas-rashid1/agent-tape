@@ -8,3 +8,5 @@ coverage/
 artifacts/
 .test-cli-*/
 !test/fixtures/*.tape.jsonl
+work/
+.agenttape-*.tmp
