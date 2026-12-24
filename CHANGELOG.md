@@ -4,9 +4,14 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-24
+
 ### Changed
 
 - README, installation guides and roadmap now reflect verified GitHub/npm availability and distinguish the remaining OIDC publication gate.
+
+- Update pinned GitHub Actions, TypeScript to 7.1.2 and Prettier to 3.10.3. Explicitly load Node types and retain the Node 22 type baseline.
+- Prepare the first automated OIDC release; retain exact matching SDK/CLI versions.
 
 ## [0.1.0] - 2026-12-24
 
