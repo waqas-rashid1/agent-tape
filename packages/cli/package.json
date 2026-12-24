@@ -1,5 +1,5 @@
 {
-  "name": "@agenttape/cli",
+  "name": "@agent-tape/cli",
   "version": "0.1.0",
   "type": "module",
   "license": "Apache-2.0",
@@ -8,11 +8,13 @@
   },
   "files": [
     "dist",
+    "src",
     "LICENSE",
+    "README.md",
     "bin"
   ],
   "dependencies": {
-    "@agenttape/core": "0.1.0"
+    "@agent-tape/core": "0.1.0"
   },
   "engines": {
     "node": ">=22"
@@ -21,5 +23,23 @@
     "type": "git",
     "url": "https://github.com/waqas-rashid1/agent-tape.git",
     "directory": "packages/cli"
+  },
+  "description": "AgentTape CLI: record, replay, diff and verify coding-agent fixes",
+  "homepage": "https://github.com/waqas-rashid1/agent-tape#readme",
+  "bugs": {
+    "url": "https://github.com/waqas-rashid1/agent-tape/issues"
+  },
+  "keywords": [
+    "coding-agents",
+    "replay",
+    "regression-testing",
+    "typescript",
+    "ci"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepack": "npm run build --prefix ../.."
   }
 }

@@ -1,1 +1,44 @@
-{"name": "@agenttape/core", "version": "0.1.0", "type": "module", "license": "Apache-2.0", "exports": {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}}, "files": ["dist", "LICENSE"], "engines": {"node": ">=22"}, "repository": {"type": "git", "url": "https://github.com/waqas-rashid1/agent-tape.git", "directory": "packages/core"}}
+{
+  "name": "@agent-tape/core",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/waqas-rashid1/agent-tape.git",
+    "directory": "packages/core"
+  },
+  "description": "Deterministic I/O recording, replay and fix verification for coding agents",
+  "homepage": "https://github.com/waqas-rashid1/agent-tape#readme",
+  "bugs": {
+    "url": "https://github.com/waqas-rashid1/agent-tape/issues"
+  },
+  "keywords": [
+    "coding-agents",
+    "replay",
+    "regression-testing",
+    "typescript",
+    "ci"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "prepack": "npm run build --prefix ../.."
+  }
+}

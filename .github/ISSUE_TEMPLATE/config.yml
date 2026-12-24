@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and integration help
+    url: https://github.com/waqas-rashid1/agent-tape/discussions
+    about: Ask about integrations, usage and contributing.
+  - name: Private vulnerability report
+    url: https://github.com/waqas-rashid1/agent-tape/security/advisories/new
+    about: Report security issues privately. Never attach private tapes to public issues.

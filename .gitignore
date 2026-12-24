@@ -5,3 +5,6 @@ dist/
 .env*
 !.env.example
 coverage/
+artifacts/
+.test-cli-*/
+!test/fixtures/*.tape.jsonl

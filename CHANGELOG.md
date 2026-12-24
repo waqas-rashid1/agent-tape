@@ -6,11 +6,23 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ### Added
 
-- TypeScript `@agenttape/core` with six generic I/O wrappers, live capture, full/partial/counterfactual replay and strict-default matching.
+- TypeScript `@agent-tape/core` with six generic I/O wrappers, live capture, full/partial/counterfactual replay and strict-default matching.
 - Portable SHA-256-sealed JSONL tapes, stable failure signatures and first-divergence TraceDiff.
 - Baseline-first verification with all five honest verdicts and persistent boundary violations.
 - `agenttape` CLI, synthetic parser-fix example, eval bridge specification and explicit CLI stub.
 - Regression tests, Node 22/24 CI and Apache-2.0 community documentation.
+
+### Changed
+
+- Package scope changed from the original proposal to @agent-tape/\*, matching the owner-created npm organization agent-tape. CLI and tape extension are unchanged.
+
+- CLI execution now uses a separate worker per orchestration, with deadlines, bounded logs and JSON-only stdout.
+- Tape publication is atomic and refuses overwrite; readers enforce size, call-count, JSON-depth and UTF-8 limits.
+- Runtime validation rejects lossy accessors/hidden properties and invalid profiles/patches.
+- Verification snapshots source evidence to prevent caller-owned tape mutations changing the candidate world.
+- Source/install/workflow/release/API documentation and contributor onboarding expanded.
+- Package installation and declarations verified in an unrelated offline consumer; release assets include package READMEs/source/licenses.
+- Cross-platform CI, pinned GitHub Actions, formatting checks and dependency updates added.
 
 ### Known limitations
 
