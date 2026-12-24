@@ -73,7 +73,7 @@ for (const name of ['core', 'cli']) {
   if (response.status !== 404) throw new Error('Registry lookup failed: ' + response.status);
   command(npmCli, [
     'publish',
-    `artifacts/${filename}`,
+    `./artifacts/${filename}`,
     '--access',
     'public',
     '--provenance',
