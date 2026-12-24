@@ -46,9 +46,9 @@ npm install --ignore-scripts ./agent-tape-core-0.1.0.tgz ./agent-tape-cli-0.1.0.
 npx --no-install agenttape --version
 ```
 
-Replace filenames with the release you downloaded. Tarballs include compiled ESM, declarations, source, licenses and package READMEs. No postinstall or build script runs in your application. npm registry publication is a separate release channel; do not assume a registry package exists until the release notes confirm it.
+Replace filenames with the release you downloaded. Tarballs include compiled ESM, declarations, source, licenses and package READMEs. No postinstall or build script runs in your application. Version 0.1.0 is also published on npm and has passed fresh installation, CLI, declaration and replay checks.
 
-After npm publication is enabled, the equivalent registry install is `npm install @agent-tape/core @agent-tape/cli`. Pin versions and commit your lockfile for CI. See [release operations](releasing.md) for first-time npm setup.
+The equivalent registry install is `npm install --save-exact @agent-tape/core@0.1.0 @agent-tape/cli@0.1.0`. Pin versions and commit your lockfile for CI. See [release operations](releasing.md) for first-time npm setup.
 
 ## Integrate your agent
 
