@@ -1,0 +1,31 @@
+# Integration and fidelity contract
+
+Export `async function run(session)` from an ESM module for CLI use. The CLI imports that module and invokes it once per run. All provider construction, tool execution, shell commands and filesystem access that can cause I/O must live inside wrapped callbacks. Imports must be side-effect-free. Full mode invokes no wrapped live callback, but cannot intercept unwrapped network traffic, clocks, randomness, module initialization or subprocesses.
+
+Each wrapper takes an exact stable call name, a JSON-input → JSON-output callback, and optional `{ routeSuffix, assertionId }`. Call arguments must include everything that can affect the result: model configuration, messages, tool schema, cwd, argv, relevant environment, filesystem path/encoding, Git options and MCP server/tool identity. Use redacted/allowlisted environment values instead of entire environment dumps. Redaction must happen before the boundary and must be consistent between capture and replay.
+
+Names distinguish ports; examples: `shell.npm-test`, `fs.readFile`, `git.status`, `mcp.github.search`, `model.responses`. All six wrappers use the same matcher; they do not spawn a shell, implement a filesystem overlay, connect MCP or invoke an SDK for you. Return exit status/stdout/stderr from shell callbacks and convert nonzero statuses to orchestration failures when relevant. Otherwise the shell result is successful JSON, not an exception.
+
+Calls must be sequential and awaited. Nested wrappers, concurrent calls, unsupported input/output values and unawaited calls invalidate a run. Sessions are single-use. JSON arrays and plain objects are supported; encode Buffer/Uint8Array as base64, Date as an explicit string, undefined as null, and streams as collected data. Tool exceptions replay as Error instances with recorded name, message and signature, not their original class prototype. Use error names or explicit JSON error values when control flow depends on error type.
+
+Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: 'answer-type' })` for stable application failure identity. Unannotated orchestration errors use span `orchestration`. A thrown wrapper error retains its boundary span.
+
+## Cross-branch verification
+
+Build baseline and candidate modules in separate worktrees or separate output directories, with their own dependencies. Give the CLI their absolute module paths:
+
+```sh
+npx agenttape verify failure.tape.jsonl /baseline/dist/agent.mjs /candidate/dist/agent.mjs
+```
+
+Both modules must export `run(session)`. Verification loads and executes trusted local code in the same process: it is not isolation, and module/global state may interfere. Keep runs pure apart from wrapped boundaries; use a fresh CI process per verification. Baseline and candidate must remain available independently; do not overwrite baseline build outputs with candidate code. AgentTape does not automatically check out branches.
+
+First the baseline must consume its calls and reproduce its failure signature. Then the candidate must stay within the same call sequence and matching policy. Removing recorded calls is conservatively divergent. An early successful return is not proof of a fix if it skips calls. Unknown calls and changed inputs are `cannot_judge`, even if caught. `fixed` is limited to behavior under frozen I/O: a tool/test error cannot be re-evaluated against changed repo contents without a new live capture. Never describe frozen successful tests as fresh test evidence.
+
+## Counterfactuals
+
+SDK: `new Session({ mode: 'counterfactual', tape, overrides: { 0: { ok: true, value: 'replacement' } } })`.
+
+CLI: `agenttape replay failure.tape.jsonl agent.mjs --mode counterfactual --overrides patches.json`.
+
+`patches.json` maps zero-based call indices to full replacement outcome envelopes. Both model overrides and tool patches replace complete JSON outcomes; they are not filesystem patches or JSON Patch operations. Requests still must match, and indices outside the tape are rejected. Counterfactual runs do not emit fix verdicts. `verify` intentionally accepts no overrides or live replay mode.

@@ -1,0 +1,25 @@
+{
+  "name": "@agenttape/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "bin": {
+    "agenttape": "bin/agenttape.js"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "bin"
+  ],
+  "dependencies": {
+    "@agenttape/core": "0.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/waqas-rashid1/agent-tape.git",
+    "directory": "packages/cli"
+  }
+}

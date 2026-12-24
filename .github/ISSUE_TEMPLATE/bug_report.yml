@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible replay, verdict or integration defect
+title: '[Bug]: '
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Node version, OS, AgentTape revision, mode and match profile
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Commands and synthetic code only. Do not include secrets or private tapes.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Include the exact verdict and call name if applicable.
+    validations:
+      required: true
