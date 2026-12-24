@@ -10,6 +10,6 @@ Focus on replay fidelity, sealed portability, TraceDiff, honest verdicts, runtim
 
 No credentials, generated dist files, node_modules or private recordings in commits. Use synthetic data for tests. Keep public APIs JSON-portable. A `fixed` verdict must never survive an unrecorded call.
 
-Maintainers: configure GitHub rulesets for main to require PR review, passing `test (22)` and `test (24)` checks, and no force pushes. Documentation is not branch protection; apply those settings after the initial reviewed bootstrap is available. This repository starts empty, so a maintainer must establish the default branch before a normal bootstrap PR can target it.
+Main is protected with one required approving review, passing `test (22)` and `test (24)` checks, up-to-date branches, resolved review conversations, and no force pushes or deletions. These rules apply to admins too. Maintainers should preserve those settings as the project evolves. The initial empty main commit exists only as the bootstrap PR base; implementation changes enter through PRs.
 
 Contributions are licensed under Apache-2.0. Follow the Code of Conduct.

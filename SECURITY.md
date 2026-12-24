@@ -2,7 +2,7 @@
 
 This is pre-1.0 software. Security fixes target the latest main revision; there are no supported older release lines yet.
 
-Report vulnerabilities privately through GitHub's “Report a vulnerability” action if private vulnerability reporting is enabled. If unavailable, contact repository owner @waqas-rashid1 through a private contact channel listed on their GitHub profile. If none is available, open an issue requesting a private reporting channel without technical vulnerability details. Never post credentials, exploit details or private tapes publicly. Maintainers must enable private vulnerability reporting before release.
+Report vulnerabilities privately using [GitHub private vulnerability reporting](https://github.com/waqas-rashid1/agent-tape/security/advisories/new), which is enabled for this repository. Never post credentials, exploit details or private tapes publicly. If reporting is temporarily unavailable, contact repository owner @waqas-rashid1 through a private contact channel listed on their GitHub profile. If none is available, open an issue requesting a private reporting channel without technical vulnerability details.
 
 Tapes may contain secrets, prompts, proprietary code, file contents, shell output, MCP responses and environment values. Review and redact before capture and before sharing. Prefer allowlisted fields. Redaction can alter replay semantics: use the same redacted representation at recording and replay boundaries. Do not edit a sealed artifact and continue to trust its original seal; recapture sanitized evidence and disclose changed inputs.
 
