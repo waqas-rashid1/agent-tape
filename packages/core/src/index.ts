@@ -633,7 +633,9 @@ export async function readTape(path: string): Promise<Tape> {
       if (length > MAX_TAPE_BYTES) throw new Error('Tape exceeds 64 MiB size limit');
       chunks.push(buffer.subarray(0, bytesRead));
     }
-    return parseTape(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks)));
+    return parseTape(
+      new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks)),
+    );
   } finally {
     await handle.close();
   }

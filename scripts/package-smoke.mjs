@@ -60,6 +60,11 @@ if (result.verdict !== 'fixed') throw new Error(JSON.stringify(result));`;
   node(['consumer.mjs']);
   const cli = join(directory, 'node_modules/@agent-tape/cli/bin/agenttape.js');
   const manifest = JSON.parse(await readFile('packages/cli/package.json', 'utf8'));
+  if (
+    npm(['exec', '--offline', '--', 'agenttape', '--version'], { cwd: directory }).trim() !==
+    manifest.version
+  )
+    throw new Error('Installed agenttape binary does not resolve through npm exec');
   if (node([cli, '--version']).trim() !== manifest.version)
     throw new Error('Installed CLI version mismatch');
   const input = await readFile('examples/agent.mjs', 'utf8');

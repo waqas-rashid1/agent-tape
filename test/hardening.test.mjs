@@ -206,3 +206,18 @@ test('TraceDiff includes the exact boundary identity at the first differing outc
   assert.equal(difference.step, 0);
   assert.equal(difference.field, 'outcome');
 });
+
+test('reader rejects a BOM prepended after sealing instead of silently stripping changed bytes', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'agenttape-bom-'));
+  try {
+    const path = join(directory, 'modified.tape.jsonl');
+    const tape = await record(async () => {});
+    await writeFile(
+      path,
+      Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(sealTape(tape))]),
+    );
+    await assert.rejects(readTape(path));
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
