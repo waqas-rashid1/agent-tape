@@ -1,8 +1,33 @@
 {
-  "name": "agenttape", "version": "0.1.0", "private": true,
+  "name": "agenttape",
+  "version": "0.1.0",
+  "private": true,
   "description": "Deterministic fix verification for coding agents",
-  "license": "Apache-2.0", "type": "module",
-  "workspaces": ["packages/*"], "engines": {"node": ">=22"},
-  "scripts": {"build": "tsc -b", "typecheck": "tsc -b --pretty false", "test": "npm run build && node --test test/*.test.mjs", "demo": "npm run build && node examples/demo.mjs", "check": "npm test"},
-  "devDependencies": {"@types/node": "^22.0.0", "typescript": "~5.9.3"}
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b --pretty false",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "demo": "npm run build && node examples/demo.mjs",
+    "check": "npm test && npm run test:packages && npm run demo:workflow && npm run docs:check",
+    "test:packages": "npm run build && node scripts/package-smoke.mjs",
+    "demo:workflow": "npm run build && node scripts/workflow-demo.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "pack": "npm run build && node scripts/pack.mjs",
+    "release:check": "npm run check && npm run format:check && node scripts/release-check.mjs",
+    "docs:check": "node scripts/docs-check.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "prettier": "3.7.4",
+    "typescript": "~5.9.3"
+  }
 }

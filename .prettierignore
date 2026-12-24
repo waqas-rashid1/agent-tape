@@ -1,0 +1,10 @@
+node_modules/
+**/dist/
+*.tsbuildinfo
+package-lock.json
+LICENSE
+**/LICENSE
+CODE_OF_CONDUCT.md
+artifacts/
+work/
+*.tape.jsonl

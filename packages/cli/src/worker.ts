@@ -1,0 +1,57 @@
+import { pathToFileURL } from 'node:url';
+import {
+  Session,
+  record,
+  type Mode,
+  type Profile,
+  type Tape,
+  type Outcome,
+} from '@agent-tape/core';
+
+interface Request {
+  module: string;
+  mode: Mode;
+  profile: Profile;
+  tape?: Tape;
+  overrides?: Record<number, Outcome>;
+}
+process.once('message', async (request: Request) => {
+  try {
+    const module = await import(pathToFileURL(request.module).href);
+    if (typeof module.run !== 'function')
+      throw new Error(`${request.module} must export run(session)`);
+    if (request.mode === 'live') {
+      const tape = await record(module.run);
+      process.send!({ ok: true, tape }, () => process.exit(0));
+      return;
+    }
+    const session = new Session({
+      mode: request.mode,
+      profile: request.profile,
+      ...(request.tape ? { tape: request.tape } : {}),
+      ...(request.overrides ? { overrides: request.overrides } : {}),
+    });
+    const run = await session.run(module.run);
+    process.send!(
+      {
+        ok: true,
+        run: {
+          ...run,
+          violation: run.violation
+            ? {
+                name: run.violation.name,
+                message: run.violation.message,
+                callName: run.violation.callName,
+              }
+            : null,
+        },
+      },
+      () => process.exit(0),
+    );
+  } catch (error) {
+    process.send!(
+      { ok: false, error: error instanceof Error ? error.message : String(error) },
+      () => process.exit(0),
+    );
+  }
+});
