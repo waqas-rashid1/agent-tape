@@ -4,6 +4,10 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Fixed
+
+- Pass explicit local tarball paths to npm publish so newer npm versions do not interpret artifacts/filename as GitHub repository shorthand.
+
 ## [0.1.1] - 2026-12-24
 
 ### Changed
