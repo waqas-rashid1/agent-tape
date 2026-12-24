@@ -1,0 +1,30 @@
+name: Feature request
+description: Propose a change that strengthens the AgentTape uniqueness formula
+title: '[Feature]: '
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Coding-agent failure or workflow this solves
+    validations:
+      required: true
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Primary product pillar
+      options:
+        - Coding-agent I/O fidelity
+        - Portable sealed tape artifact
+        - TraceDiff-first UX
+        - Honest cross-branch verdicts
+        - Runtime independence
+        - TypeScript and local-first operation
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior and alternatives
+      description: Explain why this fits the first 90-day scope.
+    validations:
+      required: true

@@ -1,0 +1,8 @@
+{
+  "name": "agenttape", "version": "0.1.0", "private": true,
+  "description": "Deterministic fix verification for coding agents",
+  "license": "Apache-2.0", "type": "module",
+  "workspaces": ["packages/*"], "engines": {"node": ">=22"},
+  "scripts": {"build": "tsc -b", "typecheck": "tsc -b --pretty false", "test": "npm run build && node --test test/*.test.mjs", "demo": "npm run build && node examples/demo.mjs", "check": "npm test"},
+  "devDependencies": {"@types/node": "^22.0.0", "typescript": "~5.9.3"}
+}
