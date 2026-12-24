@@ -4,6 +4,10 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Added
+
+- Local MCP wrapper example showing successful and failed tool calls, frozen replay, and strict matching without credentials.
+
 ### Fixed
 
 - Pass explicit local tarball paths to npm publish so newer npm versions do not interpret artifacts/filename as GitHub repository shorthand.

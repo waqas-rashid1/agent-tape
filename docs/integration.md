@@ -10,6 +10,8 @@ Calls must be sequential and awaited. Nested wrappers, concurrent calls, unsuppo
 
 Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: 'answer-type' })` for stable application failure identity. Unannotated orchestration errors use span `orchestration`. A thrown wrapper error retains its boundary span.
 
+The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials.
+
 ## Cross-branch verification
 
 Build baseline and candidate modules in separate worktrees or separate output directories, with their own dependencies. Give the CLI their absolute module paths:
