@@ -10,6 +10,8 @@ Full replay freezes wrapped callbacks only. Imported modules and unwrapped orche
 
 SHA-256 seals provide integrity checks, not authenticity. A person who can rewrite a tape can reseal it. Keep artifacts in trusted storage. Tape files are synced and atomically published without overwrite using hard links, with POSIX mode 0600, but storage/OS access controls remain your responsibility. Keep credentials in a credential manager or CI secret store; never commit or paste tokens into issues or chat.
 
-## v0.2.0 source additions
+## v0.2.0 additions
 
-See the [unreleased upgrade contract](docs/upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
+See the [v0.2.0 upgrade contract](docs/upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. v0.2.0 is published; existing v1 tape behavior is preserved.
+
+For v0.3.0 source APIs, read the [disk sessions, journals and integration contract](docs/upgrade-0.3.md).

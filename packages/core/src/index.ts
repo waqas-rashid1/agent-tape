@@ -29,6 +29,7 @@ export interface Header {
   structuralVersion?: 2;
   agentName?: string;
   scrubbed?: true;
+  incomplete?: true;
   redaction?: { rules: string[]; count: number; policyVersion: string };
 }
 export interface Call {
@@ -595,13 +596,15 @@ export async function record(
 export function judgeBaseline(tape: Tape, run: Run): VerdictResult | null {
   validateTape(tape);
   if (
+    tape.header.incomplete ||
     tape.header.scrubbed ||
     tape.header.redaction ||
     (run.mode !== undefined && run.mode !== 'full')
   )
     return {
       verdict: 'cannot_reproduce',
-      message: 'Redacted evidence cannot certify a fix; use the original private tape',
+      message:
+        'Redacted, incomplete or exploratory evidence cannot certify a fix; use the original complete private tape',
     };
   if (
     run.violation ||
@@ -621,13 +624,14 @@ export function judgeBaseline(tape: Tape, run: Run): VerdictResult | null {
 export function judgeCandidate(tape: Tape, run: Run): VerdictResult {
   validateTape(tape);
   if (
+    tape.header.incomplete ||
     tape.header.scrubbed ||
     tape.header.redaction ||
     (run.mode !== undefined && run.mode !== 'full' && run.mode !== 'partial')
   )
     return {
       verdict: 'cannot_judge',
-      message: 'Redacted or exploratory evidence cannot certify a fix',
+      message: 'Redacted, incomplete or exploratory evidence cannot certify a fix',
     };
   if (!tape.result.failure)
     return { verdict: 'cannot_reproduce', message: 'Baseline tape has no failure to verify' };
@@ -774,9 +778,15 @@ export function validateHeader(header: Header): void {
     'type',
     'version',
     'snapshotId',
-    ...['integrity', 'storage', 'structuralVersion', 'agentName', 'scrubbed', 'redaction'].filter(
-      (key) => Object.hasOwn(header, key),
-    ),
+    ...[
+      'integrity',
+      'storage',
+      'structuralVersion',
+      'agentName',
+      'scrubbed',
+      'redaction',
+      'incomplete',
+    ].filter((key) => Object.hasOwn(header, key)),
   ]);
   if (
     header.type !== 'header' ||
@@ -795,6 +805,8 @@ export function validateHeader(header: Header): void {
     throw new Error('Unsupported storage format');
   if (Object.hasOwn(header, 'structuralVersion') && header.structuralVersion !== 2)
     throw new Error('Unsupported structural version');
+  if (Object.hasOwn(header, 'incomplete') && header.incomplete !== true)
+    throw new Error('Invalid incomplete flag');
   if (Object.hasOwn(header, 'scrubbed') && header.scrubbed !== true)
     throw new Error('Invalid scrubbed flag');
   if (header.scrubbed && !header.redaction)
@@ -917,3 +929,22 @@ export {
   collectLlmStream,
   requireMcpSuccess,
 } from './adapters.js';
+
+export {
+  FileSession,
+  prepareTape,
+  verifyFile,
+  recordFile,
+  recoverJournal,
+  type BoundarySession,
+  type FileOrchestration,
+  type FileRun,
+} from './file-session.js';
+export {
+  parallelCalls,
+  streamLlm,
+  openAiChat,
+  anthropicMessages,
+  mcpTool,
+  FileOverlay,
+} from './integrations.js';

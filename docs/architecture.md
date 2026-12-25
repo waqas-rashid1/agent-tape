@@ -45,6 +45,8 @@ Tape format version 1 and structural normalization v1 are documented contracts. 
 
 Start with a failing regression and a narrow change. Keep formatting consistent with `npm run format`. See CONTRIBUTING.md for the development/review process and ROADMAP.md for scoped work.
 
-## v0.2.0 source additions
+## v0.2.0 additions
 
-See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
+See the [v0.2.0 upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. v0.2.0 is published; existing v1 tape behavior is preserved.
+
+For v0.3.0 source APIs, read the [disk sessions, journals and integration contract](upgrade-0.3.md).

@@ -9,6 +9,23 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  npm-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        npm: [10.9.8, 11.21.3, 12.2.3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global npm@${{ matrix.npm }}
+      - run: npm ci --ignore-scripts
+      - run: npm run test:packages
+      - run: npm run pack
   portability:
     name: portability (${{ matrix.os }}, ${{ matrix.node }})
     timeout-minutes: 15
@@ -27,7 +44,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
   test:
-    needs: portability
+    needs: [portability, npm-compatibility]
     if: ${{ always() }}
     strategy:
       fail-fast: false
@@ -40,7 +57,8 @@ jobs:
       - name: Require portability checks
         env:
           PORTABILITY_RESULT: ${{ needs.portability.result }}
-        run: test "$PORTABILITY_RESULT" = success
+          NPM_RESULT: ${{ needs.npm-compatibility.result }}
+        run: test "$PORTABILITY_RESULT" = success && test "$NPM_RESULT" = success
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -50,4 +68,4 @@ jobs:
       - run: npm run check
       - run: npm run format:check
       - run: node scripts/release-check.mjs
-      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high

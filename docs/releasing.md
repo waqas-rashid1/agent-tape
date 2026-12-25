@@ -4,12 +4,12 @@ The repository uses one version for root, @agent-tape/core and @agent-tape/cli, 
 
 ## Current release status
 
-As of 2026-12-24, v0.1.1 is published on GitHub and npm. Its GitHub OIDC publication succeeded, and fresh npm installations, CLI behavior, TypeScript declarations, replay verdicts, registry signatures and provenance attestations were verified. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. The first-time steps below are retained for recovery and ownership handover.
+As of 2026-12-26, v0.2.0 is published on GitHub and npm. Its GitHub OIDC publication succeeded, and fresh npm installations, CLI behavior, TypeScript declarations, replay verdicts, registry signatures and provenance attestations were verified. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. The first-time steps below are retained for recovery and ownership handover.
 
 ## Maintainer preparation
 
 1. Confirm the intended source is on main, all portability/required checks pass, and there are no unresolved correctness issues.
-2. Update all three package versions, the CLI's exact core dependency, package-lock.json, CHANGELOG.md, and docs/releases/vVERSION.md through a PR. Before 1.0, document breaking contract changes in release notes; format-version changes require explicit compatibility work.
+2. Update all three package versions, the CLI's exact core dependency, package-lock.json, CHANGELOG.md, and docs/releases/vVERSION.md through a PR. Update docs/versions.json source version; after publication update its published version and all installation/status guidance. Before 1.0, document breaking contract changes in release notes; format-version changes require explicit compatibility work.
 3. Run npm run release:check. This covers build/tests, installed tarballs/declarations, real workflow, formatting and metadata consistency. CI exercises Node 22/24 across Linux/macOS/Windows. Review security advisories and runtime dependency audit results.
 4. Verify package contents contain compiled code, declarations, source, README and license, with no tapes, credentials or scratch files. npm run pack writes artifacts/ and SHA256SUMS.
 
@@ -59,4 +59,4 @@ Preserve affected tapes and exact versions privately. Disable an unsafe release 
 
 ## Verified publication
 
-v0.1.1 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The maintainer has authorized v0.2.0 publication. Its [release notes](releases/v0.2.0.md) describe the verification gates; a version bump or GitHub release alone does not prove npm publication.
+v0.2.0 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.2.0). v0.2.0 has verified publication evidence. v0.3.0 source changes are not published; source versions and public availability are tracked separately in versions.json.

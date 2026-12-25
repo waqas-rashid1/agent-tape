@@ -12,7 +12,7 @@ const templates: Record<string, string> = {
         candidate: 'agenttape/candidate.mjs',
         tape: 'agenttape/failure.tape.jsonl',
         match: 'strict',
-        note: 'Reference configuration for these generated commands; CLI flags are explicit.',
+        note: 'Loaded by agenttape verify without paths, or explicitly with --config.',
       },
       null,
       2,
@@ -60,9 +60,9 @@ export async function initProject(directory: string): Promise<{ files: string[];
   return {
     files: created,
     next: [
-      'Install @agent-tape/core and @agent-tape/cli, then commit package-lock.json.',
+      'Run commands from the scaffold directory. Install matching @agent-tape/core and @agent-tape/cli, then commit package-lock.json.',
       'npx agenttape record agenttape/baseline.mjs agenttape/failure.tape.jsonl (expected exit 1)',
-      'npx agenttape verify agenttape/failure.tape.jsonl agenttape/baseline.mjs agenttape/candidate.mjs',
+      'npx agenttape verify --disk',
       'Optional: install Vitest and include agenttape/replay.vitest.mjs in your test configuration.',
     ],
   };

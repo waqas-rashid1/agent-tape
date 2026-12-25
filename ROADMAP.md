@@ -22,18 +22,26 @@ Sequential, awaited JSON boundaries on Node 22/24; frozen replay; strict matchin
 - [x] Verify public npm installation, CLI, TypeScript declarations and replay verdicts for 0.1.0.
 - [x] Publish v0.1.1 through GitHub OIDC and verify registry signatures and provenance attestations.
 
-Release status verified on 2026-12-24. See [v0.1.1 release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The v0.2.0 upgrade remains unreleased.
+Release status verified on 2026-12-26: [v0.2.0 is published with provenance](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.2.0). v0.3.0 is in source development.
 
-## Next contributions
+## v0.3 source work
 
-- Add deterministic model/MCP adapter examples with explicit input contracts and no paid API requirement in tests.
-- Add minimized malformed-tape fixtures and deeper matcher/error regressions.
-- Improve TraceDiff context and readable terminal output while retaining JSON output for CI.
-- Add documentation examples for existing orchestrators without owning their agent loop.
-- Measure recording/replay resource use using synthetic workloads before setting performance claims.
+- File-backed full/partial replay and capture, with compact worker messages.
+- Durable journals and inspection-only crash recovery; incomplete evidence cannot certify fixes.
+- Pull-based LLM chunks with recorded EOF/cancellation and optional replay timing.
+- Explicit concurrent task groups with deterministic ordered results; legacy sequential matching stays strict.
+- Provider-shaped adapters, contributor MCP example, virtual filesystem and golden retry/error fixtures.
+- Runnable config, npm 10/11/12 compatibility tests, release documentation consistency checks and CodeQL workflow.
+- Automatic Dependabot security updates and merged-branch cleanup enabled.
 
-## Design work before broader support
+## Explicit boundaries
 
-The v0.2.0 source branch adds streaming file integrity/diff, optional sidecars, archives, collected-stream helpers, diagnostics and onboarding. See [the upgrade contract](docs/upgrade-0.2.md). Disk-backed replay, true streaming transport fidelity, concurrent call scheduling, crash recovery and filesystem overlays still need explicit format/semantics design. Current rejection/limits are intentional; do not silently relax them.
+See [v0.3 semantics](docs/upgrade-0.3.md). Independent tasks can use parallelCalls; arbitrary interleaved/nested boundaries still fail closed. FileOverlay is a virtual adapter, not interception of shell/native filesystem operations. Journal recovery preserves completed records; it never resumes external effects or claims an incomplete run finished. Live application tests remain necessary to validate changes to repository code. None of these capabilities is a sandbox or a universal correctness oracle.
+
+## Next contribution opportunities
+
+- Additional provider and orchestration examples using explicit, complete JSON contracts.
+- Cross-platform large-tape performance evidence on representative real payloads.
+- Deeper malformed-input and interrupted-process fixtures without weakening verdict guards.
 
 The 90-day non-goals in README continue to apply. No dashboard, durable runtime, cloud sandbox, gateway, memory service or full eval product is planned in this phase.

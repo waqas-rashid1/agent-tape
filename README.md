@@ -19,7 +19,7 @@ AgentTape records a coding-agent run into a portable, sealed `.tape.jsonl` file.
 > Keep Langfuse for traces. Keep Inngest if you need durable execution.
 > Add AgentTape when you need to replay a coding failure exactly and prove the fix in CI.
 
-**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.1.1](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
+**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.2.0](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.2.0) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
 
 New commands below require **v0.2.0** or a source build; npm v0.1.1 does not include them. See the [v0.2.0 release notes](docs/releases/v0.2.0.md) and [upgrade contract and limits](docs/upgrade-0.2.md).
 
@@ -82,7 +82,7 @@ npx --no-install agenttape diff before.tape.jsonl after.tape.jsonl
 
 Run the commands separately when your shell stops on nonzero exit codes. Tapes are never overwritten. CLI results are JSON on stdout; agent logs go to stderr. Each orchestration runs in a fresh child process with a configurable deadline. [CLI behavior and troubleshooting](docs/troubleshooting.md).
 
-## New in the v0.2.0 source branch
+## Included in v0.2.0
 
 ```sh
 # Scaffold a fake-model demo, test snippet and CI workflow in an empty directory.
@@ -97,6 +97,10 @@ npx --no-install agenttape scrub failure.tape.jsonl sharing.tape.jsonl
 ```
 
 Use `--match structural` explicitly for relaxed matching. Prompt experiments use live model results with `verify TAPE BASELINE CANDIDATE --mode partial --match structural`; partial mode still enforces recorded tool inputs. `record ... --chain --deduplicate` enables per-record integrity and optional payload sidecars. [All commands, security boundaries and compatibility details](docs/upgrade-0.2.md).
+
+## Next source version: v0.3.0
+
+The source branch adds `--disk` recording/replay/verification, durable journals and inspection recovery, runnable configuration, pull-based streaming, explicit parallel groups, provider adapters and a virtual filesystem. These APIs require a source build until v0.3.0 is released. See the [v0.3 contract and examples](docs/upgrade-0.3.md). Published v0.2.0 remains available through npm.
 
 ## Locate the first divergence
 
@@ -139,7 +143,7 @@ async function candidate(session: Session) {
 console.log(await verify(await record(baseline), baseline, candidate));
 ```
 
-Use `wrapLlm`, `wrapTool`, `wrapMcp`, `wrapShell`, `wrapFs` and `wrapGit` with your own implementations. Include all relevant configuration in JSON inputs: prompts, model options, cwd, arguments, paths and tool identity. Provider-specific adapters are not bundled. [API reference](docs/api.md) · [integration contract](docs/integration.md) · [architecture](docs/architecture.md).
+Use `wrapLlm`, `wrapTool`, `wrapMcp`, `wrapShell`, `wrapFs` and `wrapGit` with your own implementations. Include all relevant configuration in JSON inputs: prompts, model options, cwd, arguments, paths and tool identity. v0.2.0 supplies generic wrappers. v0.3.0 adds optional SDK-shaped adapters without provider dependencies. [API reference](docs/api.md) · [integration contract](docs/integration.md) · [architecture](docs/architecture.md).
 
 ## Replay modes and matching
 
@@ -178,7 +182,7 @@ CLI exit codes are **0** for a successful operation/fix, **1** for failure/diffe
 AgentTape is a local library/CLI. Install it in your application or CI runner; there is no server to deploy. Install the published packages in your Node.js 22/24 project:
 
 ```sh
-npm install --save-exact @agent-tape/core@0.1.1 @agent-tape/cli@0.1.1
+npm install --save-exact @agent-tape/core@0.2.0 @agent-tape/cli@0.2.0
 npx agenttape --version
 ```
 

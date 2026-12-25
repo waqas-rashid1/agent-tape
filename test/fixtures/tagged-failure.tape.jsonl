@@ -1,0 +1,4 @@
+{"snapshotId":null,"type":"header","version":1}
+{"input":null,"inputHash":"74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b","kind":"tool","name":"check","outcome":{"ok":true,"value":true},"seq":0,"structuralHash":"ec3fb2c5b95334a662ce01066f714479819cb37a703f6968f0c101e6ca8aefb4","type":"call"}
+{"failure":{"assertionId":"expected-answer","errorClass":"Error","routeSuffix":"/answer","signature":"167f8608f84bf78ab4af1468cb4a65b48f99c035458fad5b52a839cc40a8b27e","span":"answer.validate"},"type":"result"}
+{"algorithm":"sha256","digest":"1cdb5a896366f9d93ff5158243d0e295c715ed11f328bd286749415c83ec6a79","type":"seal"}

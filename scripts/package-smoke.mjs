@@ -3,9 +3,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { npm } from './npm-command.mjs';
+import { packResults } from './pack-result.mjs';
 const directory = await mkdtemp(join(tmpdir(), 'agenttape-consumer-'));
 try {
-  const packages = JSON.parse(
+  const packages = packResults(
     npm([
       'pack',
       '--workspace',
@@ -75,9 +76,18 @@ if (result.verdict !== 'fixed') throw new Error(JSON.stringify(result));`;
     node([cli, 'verify', 'failure.tape.jsonl', 'baseline.mjs', 'candidate.mjs']),
   );
   if (verdict.verdict !== 'fixed') throw new Error('Installed CLI could not verify');
-  const types = `import { record, verify, type Session } from '@agent-tape/core';
+  const types = `import { record, verify, FileSession, verifyFile, streamLlm, parallelCalls, FileOverlay, type BoundarySession, type Session } from '@agent-tape/core';
 const run = async (session: Session) => { await session.wrapTool('test', (input: { value: string }) => input.value)({ value: 'ok' }); };
-await verify(await record(run), run, run);`;
+await verify(await record(run), run, run);
+const fileRun = async (session: BoundarySession) => {
+  const files = new FileOverlay().bind(session);
+  await files.write('test.txt', 'ok');
+  const tasks = [{name:'read',input:{id:1},run:async(input:{id:number})=>input.id}];
+  await parallelCalls(session, 'tool', 'group', tasks);
+  for await (const chunk of streamLlm(session,'model',{prompt:'test'},async function*(){yield 'text';})) { chunk.toUpperCase(); }
+};
+void (() => verifyFile('test.tape.jsonl',fileRun,fileRun));
+void (() => FileSession.replay('test.tape.jsonl'));`;
   await writeFile(join(directory, 'consumer.mts'), types);
   node([
     resolve('node_modules/typescript/bin/tsc'),

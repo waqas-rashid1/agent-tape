@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 import { readFile, lstat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { loadConfig } from './config.js';
 import {
   judgeBaseline,
+  prepareTape,
+  recoverJournal,
+  type FileRun,
   judgeCandidate,
   readTape,
   traceDiff,
@@ -28,6 +33,9 @@ const usage = `agenttape — deterministic fix verification
   scrub <tape> <scrubbed.tape.jsonl>
   archive <tape> <out.zst> | restore <in.zst> <out.tape.jsonl>
   init [directory] | doctor [directory]
+  recover <recording.journal> <inspection.tape.jsonl>
+  record/replay/verify support --disk for bounded-memory sessions.
+  verify with no paths loads agenttape.config.json; --config FILE selects another config.
   --match strict|structural is an alias for --profile. verify supports --mode full|partial.
   --debug shows stack traces. record supports --chain, --deduplicate and --agent-name NAME.
   export-eval
@@ -71,13 +79,14 @@ async function main(): Promise<void> {
       positional.push(arg);
       continue;
     }
-    if (['--json', '--quiet', '--debug', '--chain', '--deduplicate'].includes(arg)) {
+    if (['--json', '--quiet', '--debug', '--chain', '--deduplicate', '--disk'].includes(arg)) {
       if (flags.has(arg)) throw new Error('Duplicate option: ' + arg);
       flags.set(arg, 'true');
       continue;
     }
     if (
       ![
+        '--config',
         '--mode',
         '--profile',
         '--match',
@@ -94,6 +103,20 @@ async function main(): Promise<void> {
       throw new Error('Invalid option: ' + arg);
     flags.set(arg, args[++i]!);
   }
+  if (flags.has('--config') || (command === 'verify' && positional.length === 0)) {
+    if (!['record', 'verify', 'replay'].includes(command) || positional.length)
+      throw new Error('Config requires record/replay/verify without positional paths');
+    const config = await loadConfig(flags.get('--config'));
+    positional.push(
+      ...(command === 'record'
+        ? [config.baseline, config.tape]
+        : command === 'replay'
+          ? [config.tape, config.baseline]
+          : [config.tape, config.baseline, config.candidate]),
+    );
+    if (command !== 'record' && !flags.has('--match') && !flags.has('--profile'))
+      flags.set('--match', config.match);
+  }
   const counts: Record<string, number> = {
     record: 2,
     replay: 2,
@@ -103,6 +126,7 @@ async function main(): Promise<void> {
     scrub: 2,
     archive: 2,
     restore: 2,
+    recover: 2,
     init: positional.length ? 1 : 0,
     doctor: positional.length ? 1 : 0,
   };
@@ -120,6 +144,7 @@ async function main(): Promise<void> {
             ? ['--json', '--quiet', '--html', '--format']
             : [];
   allowed.push('--debug');
+  if (['record', 'verify', 'replay'].includes(command)) allowed.push('--config', '--disk');
   for (const key of flags.keys())
     if (!allowed.includes(key)) throw new Error(`${key} is not supported for ${command}`);
   if (flags.has('--profile') && flags.has('--match'))
@@ -161,6 +186,10 @@ async function main(): Promise<void> {
     output(await verifyTapeFile(a));
     return;
   }
+  if (command === 'recover') {
+    output(await recoverJournal(a, b));
+    return;
+  }
   if (command === 'scrub') {
     await writeTape(b, scrubTape(await readTape(a)), { chain: true });
     output({
@@ -186,12 +215,29 @@ async function main(): Promise<void> {
     const result = await execute(
       {
         module: a,
+        ...(flags.has('--disk')
+          ? {
+              outputPath: resolve(b),
+              ioOptions: { chain: flags.has('--chain'), deduplicate: flags.has('--deduplicate') },
+            }
+          : {}),
         mode: 'live',
         profile,
         ...(flags.has('--agent-name') ? { agentName: flags.get('--agent-name')! } : {}),
       },
       timeoutMs,
     );
+    if (flags.has('--disk')) {
+      if (!result.ok || !result.run)
+        throw new Error(result.error ?? 'Worker returned no recording');
+      output({
+        path: b,
+        calls: (result.run as FileRun).recordedCalls,
+        failure: result.run.tape.result.failure,
+      });
+      process.exitCode = result.run.tape.result.failure ? 1 : 0;
+      return;
+    }
     if (!result.ok || !result.tape) throw new Error(result.error ?? 'Worker returned no tape');
     await writeTape(b, result.tape, {
       chain: flags.has('--chain'),
@@ -205,6 +251,10 @@ async function main(): Promise<void> {
       throw new Error(
         'Replay mode must be full, partial or counterfactual; use record for live capture',
       );
+    if (flags.has('--disk') && (mode === 'counterfactual' || flags.has('--overrides')))
+      throw new Error(
+        'Disk replay supports full/partial only; counterfactual requires materialized replay',
+      );
     const overrides = flags.has('--overrides')
       ? JSON.parse(await readFile(flags.get('--overrides')!, 'utf8'))
       : undefined;
@@ -216,7 +266,13 @@ async function main(): Promise<void> {
     )
       throw new Error('Overrides must be an object keyed by step');
     const result = await execute(
-      { module: b, mode, tape: await readTape(a), profile, ...(overrides ? { overrides } : {}) },
+      {
+        module: b,
+        mode,
+        ...(flags.has('--disk') ? { tapePath: resolve(a) } : { tape: await readTape(a) }),
+        profile,
+        ...(overrides ? { overrides } : {}),
+      },
       timeoutMs,
     );
     if (!result.ok || !result.run) throw new Error(result.error ?? 'Worker returned no run');
@@ -238,6 +294,47 @@ async function main(): Promise<void> {
       throw new Error(
         'Verification mode must be full or partial; counterfactual is exploratory only',
       );
+    if (flags.has('--disk')) {
+      let evidence;
+      try {
+        evidence = await prepareTape(a);
+      } catch (error) {
+        verdict({ verdict: 'cannot_reproduce', message: String(error) });
+        return;
+      }
+      try {
+        const tape = { header: evidence.header, calls: [], result: evidence.result };
+        let baseline: Run;
+        try {
+          const r = await execute(
+            { module: b, mode: 'full', tapePath: evidence.path, profile },
+            timeoutMs,
+          );
+          if (!r.ok || !r.run) throw new Error(r.error);
+          baseline = r.run;
+        } catch (error) {
+          verdict({ verdict: 'cannot_reproduce', message: String(error) });
+          return;
+        }
+        frozenModels = (baseline as FileRun).modelCalls;
+        const initial = judgeBaseline(tape, baseline);
+        if (initial) {
+          verdict(initial);
+          return;
+        }
+        try {
+          const r = await execute({ module: c, mode, tapePath: evidence.path, profile }, timeoutMs);
+          if (!r.ok || !r.run) throw new Error(r.error);
+          if (mode === 'full') frozenModels += (r.run as FileRun).modelCalls;
+          verdict(judgeCandidate(tape, r.run));
+        } catch (error) {
+          verdict({ verdict: 'cannot_judge', message: String(error) });
+        }
+      } finally {
+        await evidence.dispose();
+      }
+      return;
+    }
     let tape;
     let baseline: Run;
     try {

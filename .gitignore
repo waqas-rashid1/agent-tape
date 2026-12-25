@@ -12,3 +12,4 @@ work/
 .agenttape-*.tmp
 *.tape.jsonl.blobs/
 *.zst
+*.tape.jsonl.journal

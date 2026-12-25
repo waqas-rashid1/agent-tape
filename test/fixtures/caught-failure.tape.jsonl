@@ -1,0 +1,4 @@
+{"snapshotId":null,"type":"header","version":1}
+{"input":{"path":"synthetic.json"},"inputHash":"7727375c610ba7da3ab30a89563746c0ec1de2c14c3185b3ba69231765039f5e","kind":"fs","name":"file.read","outcome":{"error":{"builtinType":"Error","failure":{"assertionId":null,"errorClass":"Error","routeSuffix":"","signature":"49081ccfbba9f06b2b0a383bf3131853b62e2be3f038d84233aaa2c38eb02dea","span":"file.read"},"message":"missing fixture","name":"Error","properties":{"code":"ENOENT"}},"ok":false},"seq":0,"structuralHash":"286844722453f2f636d9b2b83a03ddcca4dca880e469e2f396c2da70dba6d2b9","type":"call"}
+{"failure":{"assertionId":null,"errorClass":"TypeError","routeSuffix":"","signature":"0fe4509d31debd670974fe6f2bc97f29ad5313b46b378c5ff9e3263e128bf0dc","span":"orchestration"},"type":"result"}
+{"algorithm":"sha256","digest":"64037727169413a2363e13be95d831b6488f89a87de2b71fdaf0756923b756cc","type":"seal"}

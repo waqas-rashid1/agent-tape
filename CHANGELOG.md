@@ -7,6 +7,16 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 ### Added
 
 - Dependency-free MCP replay example contributed in PR #13.
+- File-backed sessions and CLI `--disk`, durable capture journals and inspection-only recovery.
+- Pull-based LLM streams, explicit parallel task groups, provider-shaped adapters and virtual filesystem ports.
+- Config-driven commands, golden error/retry tapes, configurable benchmarks and npm 10/11/12 CI.
+- CodeQL and release-documentation consistency checks.
+
+### Fixed
+
+- npm 12 keyed workspace pack output is accepted alongside npm 10/11 arrays.
+- Terminal TraceDiff retains agent identity and route for result and missing-call differences.
+- Public installation documentation identifies v0.2.0 separately from v0.3.0 source work.
 
 ## [0.2.0] - 2026-12-25
 

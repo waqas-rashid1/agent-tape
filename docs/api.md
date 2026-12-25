@@ -52,6 +52,8 @@ Results contain `verdict` and `message`; unrecorded calls also include exact `ca
 
 Limits: `MAX_TAPE_BYTES` = 64 MiB for in-memory string APIs and the default materialized reader; streaming APIs default to 512 MiB decoded data with a 64 MiB line cap, `MAX_CALLS` = 100000, `MAX_JSON_DEPTH` = 100. Recording buffers data in memory; these bounds are not an operating-system memory quota. Seals are unkeyed integrity checks, not authenticity signatures. Treat artifacts as sensitive.
 
-## v0.2.0 source additions
+## v0.2.0 additions
 
-See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
+See the [v0.2.0 upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. v0.2.0 is published; existing v1 tape behavior is preserved.
+
+For v0.3.0 source APIs, read the [disk sessions, journals and integration contract](upgrade-0.3.md).

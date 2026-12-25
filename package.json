@@ -1,6 +1,6 @@
 {
   "name": "agenttape",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Deterministic fix verification for coding agents",
   "license": "Apache-2.0",
@@ -9,7 +9,8 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "npm": ">=10 <13"
   },
   "scripts": {
     "build": "tsc -b",
@@ -27,7 +28,9 @@
     "test:vitest": "vitest run",
     "lint": "npm run typecheck && npm run format:check",
     "benchmark": "npm run build && node benchmarks/compare.mjs",
-    "benchmark:stream": "npm run build && node --max-old-space-size=128 benchmarks/stream.mjs"
+    "benchmark:stream": "npm run build && node --max-old-space-size=128 benchmarks/stream.mjs",
+    "benchmark:local": "npm run build && node benchmarks/local.mjs",
+    "benchmark:disk": "npm run build && node --max-old-space-size=128 benchmarks/file-session.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

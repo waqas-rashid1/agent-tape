@@ -41,3 +41,5 @@ Maintainer: @waqas-rashid1. Release ownership and first-time npm setup are docum
 Ask questions in [Discussions](https://github.com/waqas-rashid1/agent-tape/discussions). Use issue forms for bugs/features. Follow [the Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [private channel](SECURITY.md), never in public issues. Contributions are accepted under Apache-2.0.
 
 New regressions use Vitest (`npm run test:vitest`); legacy node:test compatibility fixtures remain in `npm test`. Run `npm run lint` for TypeScript and formatting checks. Reproduce performance measurements using [benchmarks](benchmarks/README.md), and report workload, runtime and memory scope with any performance claim.
+
+Contributor tooling supports npm 10/11/12 on supported Node versions (npm 12: Node 22.22.2+ or 24.15+). Required CI includes package installation/packing with all three npm versions. Prefer normal independent review by an existing write-access collaborator; admin exceptions are not routine release workflow. Golden fixtures live in test/fixtures and contain synthetic data only.
