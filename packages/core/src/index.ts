@@ -909,3 +909,11 @@ export function traceDiff(left: Tape, right: Tape): Divergence | null {
     };
   return null;
 }
+export { scrubTape, REDACTION_RULES } from './scrub.js';
+export {
+  encodeBinary,
+  decodeBinary,
+  boundaryPath,
+  collectLlmStream,
+  requireMcpSuccess,
+} from './adapters.js';
