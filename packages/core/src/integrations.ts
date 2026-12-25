@@ -132,25 +132,27 @@ export function streamLlm<I extends Json, T extends Json>(
 }
 
 /** SDK-shaped adapters accept caller-supplied clients. No provider dependency or environment lookup. */
-export function openAiChat(
+export function openAiChat<Request, Response>(
   session: BoundarySession,
-  client: { chat: { completions: { create: (request: Json) => Promise<unknown> } } },
+  client: { chat: { completions: { create: (request: Request) => PromiseLike<Response> } } },
   name = 'openai.chat.completions',
 ) {
-  return session.wrapLlm(name, async (request: Json) => {
-    const value = await client.chat.completions.create(request);
+  const wrapped = session.wrapLlm(name, async (request: Json) => {
+    const value = await client.chat.completions.create(request as Request);
     return JSON.parse(canonical(value)) as Json;
   });
+  return (request: Request) => wrapped(request as Json) as Promise<Response>;
 }
-export function anthropicMessages(
+export function anthropicMessages<Request, Response>(
   session: BoundarySession,
-  client: { messages: { create: (request: Json) => Promise<unknown> } },
+  client: { messages: { create: (request: Request) => PromiseLike<Response> } },
   name = 'anthropic.messages',
 ) {
-  return session.wrapLlm(name, async (request: Json) => {
-    const value = await client.messages.create(request);
+  const wrapped = session.wrapLlm(name, async (request: Json) => {
+    const value = await client.messages.create(request as Request);
     return JSON.parse(canonical(value)) as Json;
   });
+  return (request: Request) => wrapped(request as Json) as Promise<Response>;
 }
 export function mcpTool(
   session: BoundarySession,

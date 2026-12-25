@@ -76,10 +76,22 @@ if (result.verdict !== 'fixed') throw new Error(JSON.stringify(result));`;
     node([cli, 'verify', 'failure.tape.jsonl', 'baseline.mjs', 'candidate.mjs']),
   );
   if (verdict.verdict !== 'fixed') throw new Error('Installed CLI could not verify');
-  const types = `import { record, verify, FileSession, verifyFile, streamLlm, parallelCalls, FileOverlay, type BoundarySession, type Session } from '@agent-tape/core';
+  const types = `import { record, verify, FileSession, verifyFile, streamLlm, parallelCalls, FileOverlay, openAiChat, anthropicMessages, type BoundarySession, type Session } from '@agent-tape/core';
+interface ModelRequest { model: string; messages: {role: string; content: string}[] }
+interface ModelResponse { id: string }
+declare const chatClient: { chat: { completions: { create(request: ModelRequest): Promise<ModelResponse> } } };
+declare const messageClient: { messages: { create(request: ModelRequest & {max_tokens: number}): PromiseLike<ModelResponse> } };
 const run = async (session: Session) => { await session.wrapTool('test', (input: { value: string }) => input.value)({ value: 'ok' }); };
 await verify(await record(run), run, run);
 const fileRun = async (session: BoundarySession) => {
+  const chat = openAiChat(session, chatClient);
+  (await chat({model:'test',messages:[]})).id.toUpperCase();
+  // @ts-expect-error Provider request requirements must survive the adapter.
+  await chat({messages:[]});
+  const messages = anthropicMessages(session, messageClient);
+  (await messages({model:'test',messages:[],max_tokens:10})).id.toUpperCase();
+  // @ts-expect-error Required token limit must survive the adapter.
+  await messages({model:'test',messages:[]});
   const files = new FileOverlay().bind(session);
   await files.write('test.txt', 'ok');
   const tasks = [{name:'read',input:{id:1},run:async(input:{id:number})=>input.id}];

@@ -38,7 +38,7 @@ Options include `maxChunks` (10000), `maxBytes` (16 MiB), a monotonic `clock`, a
 
 ## Integration helpers and virtual files
 
-`openAiChat(session, client, name?)` wraps `client.chat.completions.create`; `anthropicMessages` wraps `client.messages.create`. Pass the entire request, including model, messages and generation settings. These dependency-free adapters accept SDK-shaped clients and lossless JSON results; normalize provider-specific non-JSON objects explicitly. Construct clients without top-level external effects. For SDK streaming, supply its async iterable through `streamLlm` instead of the JSON completion adapter.
+`openAiChat(session, client, name?)` wraps `client.chat.completions.create`; `anthropicMessages` wraps `client.messages.create`. Pass the entire request, including model, messages and generation settings. These dependency-free adapters infer request and response types from SDK-shaped clients while validating JSON at runtime; normalize provider-specific non-JSON objects explicitly. Construct clients without top-level external effects. For SDK streaming, supply its async iterable through `streamLlm` instead of the JSON completion adapter.
 
 `mcpTool(session, server, tool, call, throwOnError = true)` returns an arguments-to-result function and records server, tool, arguments and error-handling policy. Protocol `isError` responses throw with retained JSON content when requested. The [community MCP example](mcp-example.md) demonstrates the underlying generic wrapper.
 
