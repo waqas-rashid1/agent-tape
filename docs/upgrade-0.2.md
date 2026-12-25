@@ -1,6 +1,6 @@
-# v0.2.0 upgrade contract (unreleased)
+# v0.2.0 upgrade contract
 
-This branch extends v0.1.1; it is not an npm release announcement. The published version remains v0.1.1 until the protected release workflow publishes a new version. Existing v1 tapes retain their hashes, normalization and replay semantics.
+v0.2.0 extends v0.1.1. See the [release notes](releases/v0.2.0.md) for installation and publication verification. Existing v1 tapes retain their hashes, normalization and replay semantics.
 
 ## Streaming and storage
 

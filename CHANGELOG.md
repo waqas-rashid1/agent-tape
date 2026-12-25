@@ -4,6 +4,8 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
 - Streaming JSONL iteration, atomic record writing, integrity-only verification and file TraceDiff; optional per-record hash chains, payload sidecars and native zstd archives.
@@ -14,7 +16,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ### Changed
 
-- Prepare v0.2.0 without publishing it. Preserve v0.1.1 tape compatibility and strict, ordered matching.
+- Preserve v0.1.1 tape compatibility and strict, ordered matching in v0.2.0.
 - Remove whole-tape canonical string duplication during validation and session snapshotting; retain JSON boundary validation.
 
 ### Fixed

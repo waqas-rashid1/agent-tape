@@ -21,7 +21,7 @@ AgentTape records a coding-agent run into a portable, sealed `.tape.jsonl` file.
 
 **Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.1.1](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
 
-This branch prepares **v0.2.0 (unreleased)**. New commands below require a source build; npm v0.1.1 does not include them. [Upgrade contract and limits](docs/upgrade-0.2.md).
+New commands below require **v0.2.0** or a source build; npm v0.1.1 does not include them. See the [v0.2.0 release notes](docs/releases/v0.2.0.md) and [upgrade contract and limits](docs/upgrade-0.2.md).
 
 ## Try it in three steps
 
