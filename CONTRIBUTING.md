@@ -8,7 +8,7 @@ Read [architecture](docs/architecture.md), [roadmap](ROADMAP.md), and the [integ
 
 ## Set up
 
-Use Node 22 or 24, npm and Git. Fork the repository if you do not have write access.
+Use Node 22.15+ or 24, npm and Git (the development suite uses Vitest and native zstd). Fork the repository if you do not have write access.
 
 ```sh
 git clone https://github.com/waqas-rashid1/agent-tape.git
@@ -26,7 +26,7 @@ CI exercises Node 22/24 on Linux/macOS/Windows. Keep scripts portable: prefer No
 
 Write meaningful regressions for behavioral changes, especially cases that could produce false fixed. Test source tape validation, boundary order, changed inputs, caught errors and baseline reproduction when relevant. Check the compiled API through `npm run test:packages` after changing exports or packaging.
 
-Keep JSON inputs complete and portable. Never silently default to structural matching. Tape format or normalization changes require a compatibility explanation and fixture coverage. CLI stdout is machine-readable JSON; diagnostics belong on stderr. Keep old tapes synthetic and private source data out of fixtures.
+Keep JSON inputs complete and portable. Never silently default to structural matching. Tape format or normalization changes require a compatibility explanation and fixture coverage. CLI stdout defaults to machine-readable JSON when redirected; diagnostics belong on stderr. Keep old tapes synthetic and private source data out of fixtures.
 
 ## Submit a pull request
 
@@ -39,3 +39,5 @@ Maintainer: @waqas-rashid1. Release ownership and first-time npm setup are docum
 ## Community and security
 
 Ask questions in [Discussions](https://github.com/waqas-rashid1/agent-tape/discussions). Use issue forms for bugs/features. Follow [the Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [private channel](SECURITY.md), never in public issues. Contributions are accepted under Apache-2.0.
+
+New regressions use Vitest (`npm run test:vitest`); legacy node:test compatibility fixtures remain in `npm test`. Run `npm run lint` for TypeScript and formatting checks. Reproduce performance measurements using [benchmarks](benchmarks/README.md), and report workload, runtime and memory scope with any performance claim.

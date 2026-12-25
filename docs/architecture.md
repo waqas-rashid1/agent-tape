@@ -44,3 +44,7 @@ CLI runs baseline and candidate in separate processes, with the same immutable s
 Tape format version 1 and structural normalization v1 are documented contracts. Changes need regression fixtures, migration/compatibility notes and explicit review. Package releases use one shared version and an exact CLI→core dependency. ESM and Node 22/24 are the supported targets; CI exercises Linux, pinned Intel macOS 15 and Windows. macOS is pinned to a supported image so latest-image migrations do not silently change the portability baseline.
 
 Start with a failing regression and a narrow change. Keep formatting consistent with `npm run format`. See CONTRIBUTING.md for the development/review process and ROADMAP.md for scoped work.
+
+## v0.2.0 source additions
+
+See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.

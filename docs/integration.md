@@ -29,3 +29,7 @@ SDK: `new Session({ mode: 'counterfactual', tape, overrides: { 0: { ok: true, va
 CLI: `agenttape replay failure.tape.jsonl agent.mjs --mode counterfactual --overrides patches.json`.
 
 `patches.json` maps zero-based call indices to full replacement outcome envelopes. Both model overrides and tool patches replace complete JSON outcomes; they are not filesystem patches or JSON Patch operations. Requests still must match, and indices outside the tape are rejected. Counterfactual runs do not emit fix verdicts. `verify` intentionally accepts no overrides or live replay mode.
+
+## v0.2.0 source additions
+
+See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.

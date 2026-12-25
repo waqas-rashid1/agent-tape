@@ -12,6 +12,7 @@ interface Request {
   module: string;
   mode: Mode;
   profile: Profile;
+  agentName?: string;
   tape?: Tape;
   overrides?: Record<number, Outcome>;
 }
@@ -21,7 +22,7 @@ process.once('message', async (request: Request) => {
     if (typeof module.run !== 'function')
       throw new Error(`${request.module} must export run(session)`);
     if (request.mode === 'live') {
-      const tape = await record(module.run);
+      const tape = await record(module.run, undefined, request.agentName);
       process.send!({ ok: true, tape }, () => process.exit(0));
       return;
     }
@@ -42,6 +43,7 @@ process.once('message', async (request: Request) => {
                 name: run.violation.name,
                 message: run.violation.message,
                 callName: run.violation.callName,
+                ...(run.violation.diagnostic ? { diagnostic: run.violation.diagnostic } : {}),
               }
             : null,
         },

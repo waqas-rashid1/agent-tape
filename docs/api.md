@@ -50,4 +50,8 @@ Results contain `verdict` and `message`; unrecorded calls also include exact `ca
 - `canonical(value)`: deterministic JSON; rejects lossy types, cycles, excessive nesting, accessors and hidden properties.
 - `traceDiff(left, right)`: first changed header, call, field or final result; null when equal. Steps are zero-based; header differences use -1. Boundary differences include callName and kind from the left call (or right call when the left is missing).
 
-Limits: `MAX_TAPE_BYTES` = 64 MiB per encoded file, `MAX_CALLS` = 100000, `MAX_JSON_DEPTH` = 100. Recording buffers data in memory; these bounds are not an operating-system memory quota. Seals are unkeyed integrity checks, not authenticity signatures. Treat artifacts as sensitive.
+Limits: `MAX_TAPE_BYTES` = 64 MiB for in-memory string APIs and the default materialized reader; streaming APIs default to 512 MiB decoded data with a 64 MiB line cap, `MAX_CALLS` = 100000, `MAX_JSON_DEPTH` = 100. Recording buffers data in memory; these bounds are not an operating-system memory quota. Seals are unkeyed integrity checks, not authenticity signatures. Treat artifacts as sensitive.
+
+## v0.2.0 source additions
+
+See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
