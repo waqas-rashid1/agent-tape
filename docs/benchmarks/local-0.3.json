@@ -1,0 +1,15 @@
+{
+  "node": "v22.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "count": 1000,
+  "payloadBytes": 256,
+  "tapeBytes": 533974,
+  "captureMs": 52.016622000000005,
+  "sealMs": 60.558116999999996,
+  "parseMs": 37.597583000000014,
+  "replayMs": 75.208301,
+  "replayLiveCalls": 0,
+  "peakRssMiB": 71.4296875,
+  "method": "One synthetic run; RSS is whole-process high-water mark, not incremental heap; no universal latency claim."
+}
