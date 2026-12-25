@@ -882,8 +882,12 @@ export interface Divergence {
 export function traceDiff(left: Tape, right: Tape): Divergence | null {
   validateTape(left);
   validateTape(right);
+  const route: string[] = [];
+  const identity = left.header.agentName ? { agentName: left.header.agentName } : {};
   if (canonical(left.header) !== canonical(right.header))
     return {
+      ...identity,
+      route: [],
       step: -1,
       field: 'header',
       left: clone(left.header) as unknown as Json,
@@ -892,8 +896,12 @@ export function traceDiff(left: Tape, right: Tape): Divergence | null {
   for (let step = 0; step < Math.max(left.calls.length, right.calls.length); step++) {
     const a = left.calls[step],
       b = right.calls[step];
+    route.push((a ?? b)!.name);
+    if (route.length > 3) route.shift();
     if (!a || !b)
       return {
+        ...identity,
+        route: [...route],
         step,
         field: 'call',
         callName: (a ?? b)!.name,
@@ -904,6 +912,8 @@ export function traceDiff(left: Tape, right: Tape): Divergence | null {
     for (const field of ['kind', 'name', 'input', 'outcome'] as const)
       if (canonical(a[field]) !== canonical(b[field]))
         return {
+          ...identity,
+          route: [...route],
           step,
           field,
           callName: a.name,
@@ -914,6 +924,8 @@ export function traceDiff(left: Tape, right: Tape): Divergence | null {
   }
   if (canonical(left.result) !== canonical(right.result))
     return {
+      ...identity,
+      route: [...route],
       step: left.calls.length,
       field: 'result',
       left: left.result as unknown as Json,

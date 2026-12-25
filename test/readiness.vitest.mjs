@@ -13,6 +13,7 @@ import {
   recoverJournal,
   readTape,
   writeTape,
+  traceDiff,
   traceDiffFiles,
   parallelCalls,
   streamLlm,
@@ -93,6 +94,15 @@ it('retains agent name and route on result and missing-call diffs', async () => 
     callName: 'extra',
     field: 'call',
   });
+  for (const [left, right, route, field] of [
+    [a, b, ['read'], 'result'],
+    [a, extra, ['read', 'extra'], 'call'],
+    [extra, a, ['read', 'extra'], 'call'],
+  ]) {
+    const expected = { agentName: 'repo-fixer', route, field };
+    expect(traceDiff(await readTape(left), await readTape(right))).toMatchObject(expected);
+    expect(await traceDiffFiles(left, right)).toMatchObject(expected);
+  }
 });
 it('records to disk and verifies without returning all call payloads', async () => {
   const path = join(dir, 'a.tape.jsonl');
