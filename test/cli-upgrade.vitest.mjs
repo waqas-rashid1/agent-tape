@@ -46,6 +46,16 @@ it('scaffolds a runnable baseline and candidate without overwriting files', asyn
   );
   expect(verified.status).toBe(0);
   expect(JSON.parse(verified.stdout).verdict).toBe('fixed');
+  expect(
+    run(
+      'verify',
+      tape,
+      join(dir, 'agenttape/baseline.mjs'),
+      join(dir, 'agenttape/candidate.mjs'),
+      '--format',
+      'github-md',
+    ).stdout,
+  ).toContain('Frozen model calls: 2');
   await expect(initProject(dir)).rejects.toThrow(/existing/);
 });
 it('doctor reports heuristic calls with file/line and stable workspace hash', async () => {

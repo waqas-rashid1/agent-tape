@@ -242,10 +242,10 @@ async function main(): Promise<void> {
     let baseline: Run;
     try {
       tape = await readTape(a);
-      frozenModels = mode === 'full' ? tape.calls.filter((c) => c.kind === 'llm').length : 0;
       const result = await execute({ module: b, mode: 'full', tape, profile }, timeoutMs);
       if (!result.ok || !result.run) throw new Error(result.error ?? 'Worker returned no baseline');
       baseline = result.run;
+      frozenModels = baseline.tape.calls.filter((call) => call.kind === 'llm').length;
     } catch (error) {
       verdict({ verdict: 'cannot_reproduce', message: String(error) });
       return;
@@ -259,6 +259,9 @@ async function main(): Promise<void> {
       const result = await execute({ module: c, mode, tape, profile }, timeoutMs);
       if (!result.ok || !result.run)
         throw new Error(result.error ?? 'Worker returned no candidate');
+      if (mode === 'full')
+        frozenModels =
+          (frozenModels ?? 0) + result.run.tape.calls.filter((call) => call.kind === 'llm').length;
       verdict(judgeCandidate(tape, result.run));
     } catch (error) {
       verdict({
