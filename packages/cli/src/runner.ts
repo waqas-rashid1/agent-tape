@@ -6,6 +6,7 @@ interface Request {
   module: string;
   mode: Mode;
   profile: Profile;
+  agentName?: string;
   tape?: Tape;
   overrides?: Record<number, Outcome>;
 }

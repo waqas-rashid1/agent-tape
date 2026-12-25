@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, lstat } from 'node:fs/promises';
+import { readFile, lstat, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import {
   judgeBaseline,
@@ -9,19 +9,41 @@ import {
   writeTape,
   type VerdictResult,
   type Run,
+  verifyTapeFile,
+  traceDiffFiles,
+  scrubTape,
+  archiveTape,
+  restoreArchive,
 } from '@agent-tape/core';
 import { execute } from './runner.js';
+import { terminalDiff, htmlDiff, githubMarkdown, shellQuote } from './presentation.js';
+import { initProject, doctor } from './onboarding.js';
 
 const usage = `agenttape — deterministic fix verification
   record <agent.mjs> <output.tape.jsonl> [--timeout-ms 60000]
   replay <tape> <agent.mjs> [--mode full|partial|counterfactual] [--profile strict|structural] [--overrides patches.json] [--timeout-ms 60000]
   verify <tape> <baseline.mjs> <candidate.mjs> [--profile strict|structural] [--timeout-ms 60000]
-  diff <left.tape.jsonl> <right.tape.jsonl>
+  verify <tape>                       Validate integrity only (does not certify a fix)
+  diff <left.tape.jsonl> <right.tape.jsonl> [--json|--quiet|--html out.html|--format github-md]
+  scrub <tape> <scrubbed.tape.jsonl>
+  archive <tape> <out.zst> | restore <in.zst> <out.tape.jsonl>
+  init [directory] | doctor [directory]
+  --match strict|structural is an alias for --profile. verify supports --mode full|partial.
+  --debug shows stack traces. record supports --chain, --deduplicate and --agent-name NAME.
   export-eval
   --version
 Agent modules export async function run(session). Each run uses a separate process.
 Exit codes: 0 success/fixed, 1 failure/difference, 2 cannot judge/reproduce or usage error.`;
-const output = (value: unknown) => process.stdout.write(JSON.stringify(value, null, 2) + '\n');
+let format: string | undefined;
+let quiet = false;
+let reproduce = '';
+let frozenModels: number | undefined;
+const output = (value: unknown) =>
+  process.stdout.write(
+    format === 'github-md'
+      ? githubMarkdown(value, reproduce, frozenModels)
+      : JSON.stringify(value, null, 2) + '\n',
+  );
 function verdict(result: VerdictResult) {
   output(result);
   process.exitCode =
@@ -49,8 +71,22 @@ async function main(): Promise<void> {
       positional.push(arg);
       continue;
     }
+    if (['--json', '--quiet', '--debug', '--chain', '--deduplicate'].includes(arg)) {
+      if (flags.has(arg)) throw new Error('Duplicate option: ' + arg);
+      flags.set(arg, 'true');
+      continue;
+    }
     if (
-      !['--mode', '--profile', '--overrides', '--timeout-ms'].includes(arg) ||
+      ![
+        '--mode',
+        '--profile',
+        '--match',
+        '--overrides',
+        '--timeout-ms',
+        '--agent-name',
+        '--html',
+        '--format',
+      ].includes(arg) ||
       flags.has(arg) ||
       !args[i + 1] ||
       args[i + 1]!.startsWith('--')
@@ -64,20 +100,40 @@ async function main(): Promise<void> {
     verify: 3,
     diff: 2,
     'export-eval': 0,
+    scrub: 2,
+    archive: 2,
+    restore: 2,
+    init: positional.length ? 1 : 0,
+    doctor: positional.length ? 1 : 0,
   };
+  if (command === 'verify' && positional.length === 1) counts.verify = 1;
   if (!Object.hasOwn(counts, command) || positional.length !== counts[command])
     throw new Error(usage);
   const allowed =
     command === 'replay'
-      ? ['--mode', '--profile', '--overrides', '--timeout-ms']
+      ? ['--mode', '--profile', '--match', '--overrides', '--timeout-ms']
       : command === 'verify'
-        ? ['--profile', '--timeout-ms']
+        ? ['--profile', '--match', '--mode', '--timeout-ms', '--format']
         : command === 'record'
-          ? ['--timeout-ms']
-          : [];
+          ? ['--timeout-ms', '--chain', '--deduplicate', '--agent-name']
+          : command === 'diff'
+            ? ['--json', '--quiet', '--html', '--format']
+            : [];
+  allowed.push('--debug');
   for (const key of flags.keys())
     if (!allowed.includes(key)) throw new Error(`${key} is not supported for ${command}`);
-  const profile = flags.get('--profile') ?? 'strict';
+  if (flags.has('--profile') && flags.has('--match'))
+    throw new Error('Use either --profile or --match');
+  const profile = flags.get('--match') ?? flags.get('--profile') ?? 'strict';
+  format = flags.get('--format');
+  quiet = flags.has('--quiet');
+  if (format !== undefined && format !== 'github-md')
+    throw new Error('Only --format github-md is supported');
+  if ([flags.has('--json'), quiet, !!format].filter(Boolean).length > 1)
+    throw new Error('Choose one output format');
+  reproduce =
+    'npx agenttape ' +
+    [command, ...process.argv.slice(3).filter((x) => x !== '--debug')].map(shellQuote).join(' ');
   if (profile !== 'strict' && profile !== 'structural') throw new Error('Invalid match profile');
   const timeoutString = flags.get('--timeout-ms') ?? '60000';
   const timeoutMs = Number(timeoutString);
@@ -89,6 +145,36 @@ async function main(): Promise<void> {
   )
     throw new Error('timeout-ms must be an integer from 1 to 3600000');
   const [a, b, c] = positional as [string, string, string];
+  if (command === 'init') {
+    output(await initProject(a ?? '.'));
+    return;
+  }
+  if (command === 'doctor') {
+    const report = await doctor(a ?? '.');
+    output(report);
+    process.exitCode = report.nodeSupported ? 0 : 2;
+    return;
+  }
+  if (command === 'verify' && positional.length === 1) {
+    if (flags.size && [...flags.keys()].some((k) => k !== '--debug'))
+      throw new Error('Integrity verification does not accept replay options');
+    output(await verifyTapeFile(a));
+    return;
+  }
+  if (command === 'scrub') {
+    await writeTape(b, scrubTape(await readTape(a)), { chain: true });
+    output({
+      path: b,
+      scrubbed: true,
+      message: 'Sharing copy only; redacted evidence cannot certify fixes. Inspect before sharing.',
+    });
+    return;
+  }
+  if (command === 'archive' || command === 'restore') {
+    await (command === 'archive' ? archiveTape(a, b) : restoreArchive(a, b));
+    output({ path: b });
+    return;
+  }
   if (command === 'record') {
     if (!b.endsWith('.tape.jsonl')) throw new Error('Tape path must end in .tape.jsonl');
     try {
@@ -97,9 +183,20 @@ async function main(): Promise<void> {
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
-    const result = await execute({ module: a, mode: 'live', profile }, timeoutMs);
+    const result = await execute(
+      {
+        module: a,
+        mode: 'live',
+        profile,
+        ...(flags.has('--agent-name') ? { agentName: flags.get('--agent-name')! } : {}),
+      },
+      timeoutMs,
+    );
     if (!result.ok || !result.tape) throw new Error(result.error ?? 'Worker returned no tape');
-    await writeTape(b, result.tape);
+    await writeTape(b, result.tape, {
+      chain: flags.has('--chain'),
+      deduplicate: flags.has('--deduplicate'),
+    });
     output({ path: b, calls: result.tape.calls.length, failure: result.tape.result.failure });
     process.exitCode = result.tape.result.failure ? 1 : 0;
   } else if (command === 'replay') {
@@ -136,10 +233,16 @@ async function main(): Promise<void> {
         ? 1
         : 0;
   } else if (command === 'verify') {
+    const mode = flags.get('--mode') ?? 'full';
+    if (mode !== 'full' && mode !== 'partial')
+      throw new Error(
+        'Verification mode must be full or partial; counterfactual is exploratory only',
+      );
     let tape;
     let baseline: Run;
     try {
       tape = await readTape(a);
+      frozenModels = mode === 'full' ? tape.calls.filter((c) => c.kind === 'llm').length : 0;
       const result = await execute({ module: b, mode: 'full', tape, profile }, timeoutMs);
       if (!result.ok || !result.run) throw new Error(result.error ?? 'Worker returned no baseline');
       baseline = result.run;
@@ -153,7 +256,7 @@ async function main(): Promise<void> {
       return;
     }
     try {
-      const result = await execute({ module: c, mode: 'full', tape, profile }, timeoutMs);
+      const result = await execute({ module: c, mode, tape, profile }, timeoutMs);
       if (!result.ok || !result.run)
         throw new Error(result.error ?? 'Worker returned no candidate');
       verdict(judgeCandidate(tape, result.run));
@@ -164,8 +267,26 @@ async function main(): Promise<void> {
       });
     }
   } else if (command === 'diff') {
-    const difference = traceDiff(await readTape(a), await readTape(b));
-    output({ firstDivergence: difference });
+    const difference = await traceDiffFiles(a, b);
+    let left;
+    if (flags.has('--html')) {
+      left = await readTape(a);
+      const right = await readTape(b);
+      await writeFile(flags.get('--html')!, htmlDiff(left, right, difference), {
+        flag: 'wx',
+        mode: 0o600,
+      });
+    }
+    left ??= {
+      header: { type: 'header' as const, version: 1 as const, snapshotId: null },
+      calls: [],
+      result: { type: 'result' as const, failure: null },
+    };
+    if (quiet || (process.stdout.isTTY && !flags.has('--json') && !format))
+      console.log(
+        terminalDiff(difference, left, !!process.stdout.isTTY && !process.env.NO_COLOR, quiet),
+      );
+    else output({ firstDivergence: difference });
     process.exitCode = difference ? 1 : 0;
   } else {
     output({
@@ -177,6 +298,13 @@ async function main(): Promise<void> {
   }
 }
 main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error));
+  console.error(
+    process.argv.includes('--debug') && error instanceof Error
+      ? error.stack
+      : error instanceof Error
+        ? error.message
+        : String(error),
+  );
+  console.error('Next: npx agenttape --help (check paths/options); use --debug for a stack trace.');
   process.exitCode = 2;
 });
