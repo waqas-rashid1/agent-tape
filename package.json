@@ -25,7 +25,9 @@
     "release:check": "npm run check && npm run format:check && node scripts/release-check.mjs",
     "docs:check": "node scripts/docs-check.mjs",
     "test:vitest": "vitest run",
-    "lint": "npm run typecheck && npm run format:check"
+    "lint": "npm run typecheck && npm run format:check",
+    "benchmark": "npm run build && node benchmarks/compare.mjs",
+    "benchmark:stream": "npm run build && node --max-old-space-size=128 benchmarks/stream.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
