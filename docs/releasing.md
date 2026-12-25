@@ -59,4 +59,4 @@ Preserve affected tapes and exact versions privately. Disable an unsafe release 
 
 ## Verified publication
 
-v0.1.1 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). v0.2.0 in the source branch is unreleased; its version bump does not authorize a publication.
+v0.1.1 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The maintainer has authorized v0.2.0 publication. Its [release notes](releases/v0.2.0.md) describe the verification gates; a version bump or GitHub release alone does not prove npm publication.

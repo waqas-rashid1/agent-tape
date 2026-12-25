@@ -1,6 +1,6 @@
 # Engineering report: v0.2.0 candidate
 
-Prepared 2026-12-25. This is an unreleased source upgrade, not a claim of universal correctness or an npm publication. v0.1.1 remains the public release. Main protections remain enabled.
+Prepared 2026-12-25 before publication. This report records source validation, not universal correctness or npm publication. See the [release notes](releases/v0.2.0.md) for publication verification. Main protections remain enabled.
 
 ## What changed
 
