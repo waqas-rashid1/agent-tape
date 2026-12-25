@@ -40,3 +40,7 @@ Only fixed should satisfy a fix-verification gate. Do not use blanket success fa
 Tapes may contain prompts, code, environment values, tool output and secrets. Redact/allowlist consistently at capture boundaries, keep access restricted, choose short retention, and avoid public uploads. Seals detect accidental changes but are not proof of trusted origin. A tape downloaded from an untrusted PR remains untrusted even if sealed.
 
 The current format is a completed-run recording, not a crash journal. If the process dies before capture completes, classify missing evidence as unverifiable. Never infer fixed from an absent tape.
+
+## v0.2.0 source additions
+
+See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.

@@ -19,7 +19,9 @@ AgentTape records a coding-agent run into a portable, sealed `.tape.jsonl` file.
 > Keep Langfuse for traces. Keep Inngest if you need durable execution.
 > Add AgentTape when you need to replay a coding failure exactly and prove the fix in CI.
 
-**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.1.0](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.0) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
+**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.1.1](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
+
+This branch prepares **v0.2.0 (unreleased)**. New commands below require a source build; npm v0.1.1 does not include them. [Upgrade contract and limits](docs/upgrade-0.2.md).
 
 ## Try it in three steps
 
@@ -79,6 +81,22 @@ npx --no-install agenttape diff before.tape.jsonl after.tape.jsonl
 ```
 
 Run the commands separately when your shell stops on nonzero exit codes. Tapes are never overwritten. CLI results are JSON on stdout; agent logs go to stderr. Each orchestration runs in a fresh child process with a configurable deadline. [CLI behavior and troubleshooting](docs/troubleshooting.md).
+
+## New in the v0.2.0 source branch
+
+```sh
+# Scaffold a fake-model demo, test snippet and CI workflow in an empty directory.
+npx --no-install agenttape init my-agent-demo
+npx --no-install agenttape doctor my-agent-demo
+# Integrity validation only; this does not claim the agent is fixed.
+npx --no-install agenttape verify failure.tape.jsonl
+# Offline first-divergence report; use --json or --quiet for text workflows.
+npx --no-install agenttape diff before.tape.jsonl after.tape.jsonl --html report.html
+# Share a separate redacted copy; retain the original private evidence.
+npx --no-install agenttape scrub failure.tape.jsonl sharing.tape.jsonl
+```
+
+Use `--match structural` explicitly for relaxed matching. Prompt experiments use live model results with `verify TAPE BASELINE CANDIDATE --mode partial --match structural`; partial mode still enforces recorded tool inputs. `record ... --chain --deduplicate` enables per-record integrity and optional payload sidecars. [All commands, security boundaries and compatibility details](docs/upgrade-0.2.md).
 
 ## Locate the first divergence
 
@@ -160,7 +178,7 @@ CLI exit codes are **0** for a successful operation/fix, **1** for failure/diffe
 AgentTape is a local library/CLI. Install it in your application or CI runner; there is no server to deploy. Install the published packages in your Node.js 22/24 project:
 
 ```sh
-npm install --save-exact @agent-tape/core@0.1.0 @agent-tape/cli@0.1.0
+npm install --save-exact @agent-tape/core@0.1.1 @agent-tape/cli@0.1.1
 npx agenttape --version
 ```
 
@@ -188,7 +206,7 @@ Built for TypeScript/Node coding agents that edit repositories, run tests and ca
 - Calls must be sequential and awaited. Nested/concurrent calls and unfinished calls fail closed; callers remain responsible for awaiting completed promises.
 - Boundaries accept lossless JSON. Encode binary, collect streams, and return shell stdout/stderr/exit status explicitly. Live capture preserves original exceptions; replay restores supported built-in errors and enumerable JSON error fields such as code. Custom prototypes, stacks and cause chains are not restored.
 - Frozen writes do not modify your filesystem. Subsequent reads must also be wrapped.
-- Recording buffers a completed run in memory. There is no crash-recovery journal. File limit: 64 MiB; call limit: 100000; JSON nesting limit: 100.
+- Recording buffers a completed run in memory. There is no crash-recovery journal. Materialized reader limit: 64 MiB by default; streaming integrity/diff limit: 512 MiB, 64 MiB per record; call limit: 100000; JSON nesting limit: 100. Session replay still retains the tape in memory.
 - File publication is atomic and exclusive and requires a filesystem with hard-link support. POSIX tapes are created with mode 0600.
 - CLI runs have a 60-second deadline and 1 MiB log quota. Child-process descendants need runner/container limits. SDK verification is in-process and has no built-in timeout.
 - SHA-256 seals detect changes; they do not establish authenticity. Snapshot IDs are metadata, not restored environments.

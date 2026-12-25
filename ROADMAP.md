@@ -20,9 +20,9 @@ Sequential, awaited JSON boundaries on Node 22/24; frozen replay; strict matchin
 - [x] Owner created npm organization agent-tape with npm account waqas-rashid; package scope updated to @agent-tape/\*.
 - [x] Owner enables npm 2FA, publishes initial packages and configures trusted publishers.
 - [x] Verify public npm installation, CLI, TypeScript declarations and replay verdicts for 0.1.0.
-- [ ] Execute the first actual GitHub OIDC npm publication and verify provenance on a future version. Re-running a workflow that skips existing versions does not satisfy this gate.
+- [x] Publish v0.1.1 through GitHub OIDC and verify registry signatures and provenance attestations.
 
-Release status verified on 2026-12-24. See [v0.1.0 release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.0). The unchecked OIDC gate must not be described as completed production validation.
+Release status verified on 2026-12-24. See [v0.1.1 release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The v0.2.0 upgrade remains unreleased.
 
 ## Next contributions
 
@@ -34,6 +34,6 @@ Release status verified on 2026-12-24. See [v0.1.0 release evidence](https://git
 
 ## Design work before broader support
 
-Streaming event fidelity, concurrent call scheduling, crash recovery, filesystem overlays and large-tape streaming need explicit format/semantics design before implementation. Current rejection/limits are intentional; do not silently relax them.
+The v0.2.0 source branch adds streaming file integrity/diff, optional sidecars, archives, collected-stream helpers, diagnostics and onboarding. See [the upgrade contract](docs/upgrade-0.2.md). Disk-backed replay, true streaming transport fidelity, concurrent call scheduling, crash recovery and filesystem overlays still need explicit format/semantics design. Current rejection/limits are intentional; do not silently relax them.
 
 The 90-day non-goals in README continue to apply. No dashboard, durable runtime, cloud sandbox, gateway, memory service or full eval product is planned in this phase.

@@ -4,6 +4,19 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Added
+
+- Streaming JSONL iteration, atomic record writing, integrity-only verification and file TraceDiff; optional per-record hash chains, payload sidecars and native zstd archives.
+- Structured mismatch diagnostics, match alias, guarded partial-mode fix verification and adversarial Vitest fixtures.
+- Redaction manifests and separate resealed sharing copies that cannot certify fixes.
+- Terminal, JSON, quiet, GitHub Markdown and self-contained HTML TraceDiff outputs.
+- Init/doctor onboarding, explicit binary/path/MCP/collected-stream helpers, reproducible benchmarks and security/compatibility documentation.
+
+### Changed
+
+- Prepare v0.2.0 without publishing it. Preserve v0.1.1 tape compatibility and strict, ordered matching.
+- Remove whole-tape canonical string duplication during validation and session snapshotting; retain JSON boundary validation.
+
 ### Fixed
 
 - Pass explicit local tarball paths to npm publish so newer npm versions do not interpret artifacts/filename as GitHub repository shorthand.

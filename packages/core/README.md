@@ -22,3 +22,5 @@ console.log(await verify(await record(baseline), baseline, candidate));
 Strict matching is the default. Wrap all nondeterministic I/O. Only sequential awaited JSON calls are supported. `verify()` uses the current process; use the CLI for separate baseline/candidate processes. Frozen test outputs are not fresh evidence that changed repository code passes tests.
 
 Node.js 22+. ESM and TypeScript declarations. Apache-2.0. No runtime dependencies.
+
+The v0.2.0 source adds streaming `iterateTape`, `writeTapeRecords`, `verifyTapeFile` and `traceDiffFiles`, optional payload sidecars/hash chains/zstd archives, redaction manifests and explicit binary/path/MCP/collected-stream helpers. Materialized `readTape` and Session replay still retain calls in memory. Old v1 tapes remain supported; strict matching stays the default. See the [upgrade contract](https://github.com/waqas-rashid1/agent-tape/blob/main/docs/upgrade-0.2.md).
