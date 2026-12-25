@@ -4,6 +4,10 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Added
+
+- Dependency-free MCP replay example contributed in PR #13.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added
