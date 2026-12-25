@@ -1,8 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { open, link, unlink } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
-import { TextDecoder } from 'node:util';
-import { constants } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type Kind = 'llm' | 'tool' | 'mcp' | 'shell' | 'fs' | 'git';
@@ -28,6 +24,12 @@ export interface Header {
   type: 'header';
   version: 1;
   snapshotId: string | null;
+  integrity?: 'chain-sha256';
+  storage?: 'sidecar-v1';
+  structuralVersion?: 2;
+  agentName?: string;
+  scrubbed?: true;
+  redaction?: { rules: string[]; count: number; policyVersion: string };
 }
 export interface Call {
   type: 'call';
@@ -52,6 +54,7 @@ export interface VerdictResult {
   verdict: Verdict;
   message: string;
   callName?: string;
+  diagnostic?: BoundaryDiagnostic;
 }
 export interface CallContext {
   routeSuffix?: string;
@@ -114,7 +117,7 @@ const hash = (value: unknown): string =>
 const clone = <T>(value: T): T => JSON.parse(canonical(value)) as T;
 
 /** Explicit structural normalization v1. It never changes persisted inputs or frozen outputs. */
-function normalize(value: Json, kind: Kind): Json {
+function normalize(value: Json, kind: Kind, version = 1): Json {
   if (Array.isArray(value))
     return value
       .filter(
@@ -127,23 +130,27 @@ function normalize(value: Json, kind: Kind): Json {
             v.role === 'system'
           ),
       )
-      .map((v) => normalize(v, kind));
+      .map((v) => normalize(v, kind, version));
   if (value && typeof value === 'object')
     return Object.fromEntries(
       Object.entries(value)
         .filter(
           ([key]) =>
-            !['timestamp', 'createdAt', 'updatedAt'].includes(key) &&
-            !(kind === 'llm' && ['system', 'systemPrompt'].includes(key)),
+            ![
+              'timestamp',
+              'createdAt',
+              'updatedAt',
+              ...(version === 2 ? ['requestId', 'request_id'] : []),
+            ].includes(key) && !(kind === 'llm' && ['system', 'systemPrompt'].includes(key)),
         )
-        .map(([key, v]) => [key, normalize(v, kind)]),
+        .map(([key, v]) => [key, normalize(v, kind, version)]),
     );
   return value;
 }
-function hashes(kind: Kind, name: string, input: Json) {
+export function hashes(kind: Kind, name: string, input: Json, version = 1) {
   return {
     inputHash: hash(input),
-    structuralHash: hash({ kind, name, input: normalize(input, kind) }),
+    structuralHash: hash({ kind, name, input: normalize(input, kind, version) }),
   };
 }
 export function failureSignature(
@@ -243,10 +250,41 @@ export function tagFailure<T extends Error>(error: T, span: string, context: Cal
   );
   return error;
 }
+export interface BoundaryDiagnostic {
+  step: number;
+  expected: { kind: Kind; name: string; input: Json } | null;
+  actual: { kind: Kind; name: string; input: Json };
+  field: string;
+  partialRecommended: boolean;
+  suggestion: string;
+}
+/** JSON pointer of the first changed field; keys are sorted for stable diagnostics. */
+export function firstChangedField(a: Json, b: Json, path = ''): string | null {
+  if (Object.is(a, b)) return null;
+  if (
+    a &&
+    b &&
+    typeof a === 'object' &&
+    typeof b === 'object' &&
+    Array.isArray(a) === Array.isArray(b)
+  ) {
+    const x = a as Record<string, Json>,
+      y = b as Record<string, Json>;
+    for (const key of [...new Set([...Object.keys(x), ...Object.keys(y)])].sort()) {
+      const next = path + '/' + key.replaceAll('~', '~0').replaceAll('/', '~1');
+      if (!Object.hasOwn(x, key) || !Object.hasOwn(y, key)) return next;
+      const changed = firstChangedField(x[key]!, y[key]!, next);
+      if (changed !== null) return changed;
+    }
+    return null;
+  }
+  return path || '/';
+}
 export class TapeBoundaryError extends Error {
   constructor(
     public readonly callName: string,
     message: string,
+    public readonly diagnostic?: BoundaryDiagnostic,
   ) {
     super(message);
     this.name = 'TapeBoundaryError';
@@ -258,12 +296,16 @@ export interface SessionOptions {
   profile?: Profile;
   overrides?: Record<number, Outcome>;
   snapshotId?: string;
+  agentName?: string;
+  structuralVersion?: 2;
 }
 export class Session {
   readonly mode: Mode;
   readonly profile: Profile;
   private readonly source: Tape | undefined;
   private readonly overrides: Record<number, Outcome>;
+  private readonly agentName: string | undefined;
+  private readonly structuralVersion: 1 | 2;
   private readonly snapshotId: string | null;
   private calls: Call[] = [];
   private cursor = 0;
@@ -277,6 +319,8 @@ export class Session {
       throw new Error('Invalid replay mode');
     if (options.profile !== undefined && !['strict', 'structural'].includes(options.profile))
       throw new Error('Invalid match profile');
+    if (options.structuralVersion !== undefined && options.structuralVersion !== 2)
+      throw new Error('Unsupported structural version');
     if (options.mode !== 'live' && !options.tape) throw new Error('Replay requires a tape');
     if (options.mode === 'live' && options.tape) throw new Error('live is capture only');
     if (options.snapshotId !== undefined && typeof options.snapshotId !== 'string')
@@ -291,9 +335,17 @@ export class Session {
     if (options.overrides !== undefined && options.mode !== 'counterfactual')
       throw new Error('Overrides require counterfactual mode');
     if (options.tape) validateTape(options.tape);
+    if (
+      options.agentName !== undefined &&
+      (typeof options.agentName !== 'string' || !options.agentName)
+    )
+      throw new Error('agentName must be a nonempty string');
+    this.agentName = options.agentName ?? options.tape?.header.agentName;
     this.mode = options.mode;
     this.profile = options.profile ?? 'strict';
-    this.source = options.tape ? clone(options.tape) : undefined;
+    this.source = options.tape ? structuredClone(options.tape) : undefined;
+    this.structuralVersion =
+      options.tape?.header.structuralVersion ?? options.structuralVersion ?? 1;
     this.overrides = clone(options.overrides ?? {});
     for (const [key, outcome] of Object.entries(this.overrides)) {
       const seq = Number(key);
@@ -303,8 +355,8 @@ export class Session {
     }
     this.snapshotId = options.snapshotId ?? this.source?.header.snapshotId ?? null;
   }
-  private reject(name: string, message: string): never {
-    const error = new TapeBoundaryError(name, message);
+  private reject(name: string, message: string, diagnostic?: BoundaryDiagnostic): never {
+    const error = new TapeBoundaryError(name, message, diagnostic);
     this.violation ??= error;
     throw error;
   }
@@ -337,20 +389,48 @@ export class Session {
       if (this.cursor >= MAX_CALLS)
         return this.reject(name, 'Maximum recorded call count exceeded: ' + name);
       const seq = this.cursor++;
-      const digest = hashes(kind, name, saved);
+      const digest = hashes(kind, name, saved, this.structuralVersion);
       const expected = this.source?.calls[seq];
+      const diagnostic = (): BoundaryDiagnostic => ({
+        step: seq,
+        expected: expected
+          ? { kind: expected.kind, name: expected.name, input: expected.input }
+          : null,
+        actual: { kind, name, input: saved },
+        field: !expected
+          ? '/call'
+          : expected.kind !== kind
+            ? '/kind'
+            : expected.name !== name
+              ? '/name'
+              : '/input' + (firstChangedField(expected.input, saved) ?? ''),
+        partialRecommended:
+          kind === 'llm' &&
+          expected?.kind === kind &&
+          expected.name === name &&
+          digest.structuralHash === expected.structuralHash,
+        suggestion:
+          kind === 'llm' &&
+          expected?.kind === kind &&
+          expected.name === name &&
+          digest.structuralHash === expected.structuralHash
+            ? 'For system-prompt experiments use --mode partial --match structural; this explicitly relaxes matching and makes live model calls.'
+            : 'Record a new baseline for changed inputs or restore the recorded call and arguments. Partial mode does not bypass matching.',
+      });
       if (this.mode !== 'live') {
-        if (!expected) return this.reject(name, 'Unrecorded call: ' + name);
+        if (!expected) return this.reject(name, 'Unrecorded call: ' + name, diagnostic());
         if (expected.kind !== kind || expected.name !== name)
           return this.reject(
             name,
             `Unrecorded call: ${name}; expected ${expected.name} at step ${seq}`,
+            diagnostic(),
           );
         const matchKey = this.profile === 'strict' ? 'inputHash' : 'structuralHash';
         if (digest[matchKey] !== expected[matchKey])
           return this.reject(
             name,
             `Unrecorded input for call: ${name} at step ${seq} (${this.profile})`,
+            diagnostic(),
           );
       }
       this.pending++;
@@ -471,12 +551,19 @@ export class Session {
         'Orchestration returned with unawaited call: ' + this.activeCallName,
       );
     const tape: Tape = {
-      header: { type: 'header', version: 1, snapshotId: this.snapshotId },
-      calls: clone(this.calls),
+      header: {
+        type: 'header',
+        version: 1,
+        snapshotId: this.snapshotId,
+        ...(this.agentName ? { agentName: this.agentName } : {}),
+        ...(this.structuralVersion === 2 ? { structuralVersion: 2 } : {}),
+      },
+      calls: structuredClone(this.calls),
       result: { type: 'result', failure },
     };
     return {
       tape,
+      mode: this.mode,
       violation: this.violation,
       consumed: this.cursor,
       remaining: Math.max(0, (this.source?.calls.length ?? this.cursor) - this.cursor),
@@ -484,16 +571,22 @@ export class Session {
   }
 }
 export interface Run {
+  mode?: Mode;
   tape: Tape;
   violation: TapeBoundaryError | null;
   consumed: number;
   remaining: number;
 }
 export type Orchestration = (session: Session) => unknown | Promise<unknown>;
-export async function record(orchestration: Orchestration, snapshotId?: string): Promise<Tape> {
+export async function record(
+  orchestration: Orchestration,
+  snapshotId?: string,
+  agentName?: string,
+): Promise<Tape> {
   const run = await new Session({
     mode: 'live',
     ...(snapshotId === undefined ? {} : { snapshotId }),
+    ...(agentName === undefined ? {} : { agentName }),
   }).run(orchestration);
   if (run.violation) throw run.violation;
   return run.tape;
@@ -501,6 +594,15 @@ export async function record(orchestration: Orchestration, snapshotId?: string):
 /** Baseline checks are shared by in-process SDK and isolated CLI verification. */
 export function judgeBaseline(tape: Tape, run: Run): VerdictResult | null {
   validateTape(tape);
+  if (
+    tape.header.scrubbed ||
+    tape.header.redaction ||
+    (run.mode !== undefined && run.mode !== 'full')
+  )
+    return {
+      verdict: 'cannot_reproduce',
+      message: 'Redacted evidence cannot certify a fix; use the original private tape',
+    };
   if (
     run.violation ||
     run.remaining ||
@@ -518,6 +620,15 @@ export function judgeBaseline(tape: Tape, run: Run): VerdictResult | null {
 }
 export function judgeCandidate(tape: Tape, run: Run): VerdictResult {
   validateTape(tape);
+  if (
+    tape.header.scrubbed ||
+    tape.header.redaction ||
+    (run.mode !== undefined && run.mode !== 'full' && run.mode !== 'partial')
+  )
+    return {
+      verdict: 'cannot_judge',
+      message: 'Redacted or exploratory evidence cannot certify a fix',
+    };
   if (!tape.result.failure)
     return { verdict: 'cannot_reproduce', message: 'Baseline tape has no failure to verify' };
   if (run.violation)
@@ -525,6 +636,7 @@ export function judgeCandidate(tape: Tape, run: Run): VerdictResult {
       verdict: 'cannot_judge',
       callName: run.violation.callName,
       message: run.violation.message,
+      ...(run.violation.diagnostic ? { diagnostic: run.violation.diagnostic } : {}),
     };
   if (run.remaining)
     return {
@@ -548,25 +660,38 @@ export async function verify(
   baseline: Orchestration,
   candidate: Orchestration,
   profile: Profile = 'strict',
+  mode: 'full' | 'partial' = 'full',
 ): Promise<VerdictResult> {
+  if (mode !== 'full' && mode !== 'partial')
+    return {
+      verdict: 'cannot_judge',
+      message: 'Fix verification requires full or partial mode; counterfactual is exploratory only',
+    };
   let source: Tape;
   let original: Run;
   try {
     validateTape(tape);
-    source = clone(tape);
+    source = structuredClone(tape);
     original = await new Session({ mode: 'full', tape: source, profile }).run(baseline);
   } catch (error) {
     return { verdict: 'cannot_reproduce', message: String(error) };
   }
   const baselineVerdict = judgeBaseline(source, original);
   if (baselineVerdict) return baselineVerdict;
-  const next = await new Session({ mode: 'full', tape: source, profile }).run(candidate);
+  const next = await new Session({ mode, tape: source, profile }).run(candidate);
   return judgeCandidate(source, next);
 }
 
-function exactKeys(value: unknown, expected: string[]): void {
+export function exactKeys(value: unknown, expected: string[]): void {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error('Expected tape record object');
+  if (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
+    throw new Error('Expected plain tape record');
+  if (Object.getOwnPropertySymbols(value).length)
+    throw new Error('Symbol tape fields are unsupported');
+  for (const descriptor of Object.values(Object.getOwnPropertyDescriptors(value)))
+    if (descriptor.get || descriptor.set || !descriptor.enumerable)
+      throw new Error('Accessors and hidden tape fields are unsupported');
   const keys = Object.keys(value).sort();
   if (keys.join('\0') !== [...expected].sort().join('\0'))
     throw new Error('Unexpected or missing tape record fields');
@@ -633,113 +758,107 @@ export function validateTape(tape: Tape): void {
   )
     throw new Error('Invalid tape schema');
   exactKeys(tape, ['header', 'calls', 'result']);
-  exactKeys(tape.header, ['type', 'version', 'snapshotId']);
+  validateHeader(tape.header);
   exactKeys(tape.result, ['type', 'failure']);
   if (tape.calls.length > MAX_CALLS) throw new Error('Maximum recorded call count exceeded');
-  validateFailure(tape.result.failure);
-  tape.calls.forEach((call, seq) => {
-    if (
-      !call ||
-      call.type !== 'call' ||
-      call.seq !== seq ||
-      !kinds.includes(call.kind) ||
-      typeof call.name !== 'string' ||
-      !call.name
-    )
-      throw new Error('Invalid call sequence');
-    exactKeys(call, [
-      'type',
-      'seq',
-      'kind',
-      'name',
-      'input',
-      'inputHash',
-      'structuralHash',
-      'outcome',
-    ]);
-    const digest = hashes(call.kind, call.name, call.input);
-    if (call.inputHash !== digest.inputHash || call.structuralHash !== digest.structuralHash)
-      throw new Error('Invalid input hashes');
-    validateOutcome(call.outcome);
-  });
-  canonical(tape);
-}
-export function sealTape(tape: Tape): string {
-  validateTape(tape);
-  const body = [tape.header, ...tape.calls, tape.result].map(canonical).join('\n') + '\n';
-  const encoded =
-    body +
-    canonical({
-      type: 'seal',
-      algorithm: 'sha256',
-      digest: createHash('sha256').update(body).digest('hex'),
-    }) +
-    '\n';
-  if (Buffer.byteLength(encoded, 'utf8') > MAX_TAPE_BYTES)
-    throw new Error('Tape exceeds 64 MiB size limit');
-  return encoded;
-}
-export function parseTape(text: string): Tape {
-  if (Buffer.byteLength(text, 'utf8') > MAX_TAPE_BYTES)
-    throw new Error('Tape exceeds 64 MiB size limit');
-  if (!text.endsWith('\n')) throw new Error('Truncated tape: missing terminal newline');
-  const lines = text.slice(0, -1).split('\n');
-  if (lines.length < 3 || lines.some((line) => !line)) throw new Error('Invalid JSONL tape');
-  const seal = JSON.parse(lines.pop()!);
-  exactKeys(seal, ['type', 'algorithm', 'digest']);
-  const body = lines.join('\n') + '\n';
   if (
-    seal?.type !== 'seal' ||
-    seal.algorithm !== 'sha256' ||
-    seal.digest !== createHash('sha256').update(body).digest('hex')
+    Object.keys(tape.calls).length !== tape.calls.length ||
+    Object.keys(tape.calls).some((key, i) => key !== String(i))
   )
-    throw new Error('Tape seal mismatch');
-  const values = lines.map((line) => JSON.parse(line));
-  const tape: Tape = { header: values[0], calls: values.slice(1, -1), result: values.at(-1) };
-  validateTape(tape);
-  return tape;
+    throw new Error('Sparse or decorated call arrays are unsupported');
+  validateFailure(tape.result.failure);
+  tape.calls.forEach((call, seq) => validateCall(call, seq, tape.header.structuralVersion ?? 1));
 }
-/** Atomic no-clobber publication: readers never observe a partially written tape. */
-export async function writeTape(path: string, tape: Tape): Promise<void> {
-  if (!path.endsWith('.tape.jsonl')) throw new Error('Tape path must end in .tape.jsonl');
-  const text = sealTape(tape);
-  const temporary = join(dirname(path), `.agenttape-${randomUUID()}.tmp`);
-  const handle = await open(temporary, 'wx', 0o600);
-  try {
-    await handle.writeFile(text, 'utf8');
-    await handle.sync();
-    await handle.close();
-    // link is atomic and fails with EEXIST, including for existing symlinks.
-    await link(temporary, path);
-  } finally {
-    await handle.close();
-    await unlink(temporary);
+export function validateHeader(header: Header): void {
+  exactKeys(header, [
+    'type',
+    'version',
+    'snapshotId',
+    ...['integrity', 'storage', 'structuralVersion', 'agentName', 'scrubbed', 'redaction'].filter(
+      (key) => Object.hasOwn(header, key),
+    ),
+  ]);
+  if (
+    header.type !== 'header' ||
+    header.version !== 1 ||
+    !(header.snapshotId === null || typeof header.snapshotId === 'string')
+  )
+    throw new Error('Invalid tape header');
+  if (
+    Object.hasOwn(header, 'agentName') &&
+    (typeof header.agentName !== 'string' || !header.agentName)
+  )
+    throw new Error('Invalid agent name');
+  if (Object.hasOwn(header, 'integrity') && header.integrity !== 'chain-sha256')
+    throw new Error('Unsupported integrity format');
+  if (Object.hasOwn(header, 'storage') && header.storage !== 'sidecar-v1')
+    throw new Error('Unsupported storage format');
+  if (Object.hasOwn(header, 'structuralVersion') && header.structuralVersion !== 2)
+    throw new Error('Unsupported structural version');
+  if (Object.hasOwn(header, 'scrubbed') && header.scrubbed !== true)
+    throw new Error('Invalid scrubbed flag');
+  if (header.scrubbed && !header.redaction)
+    throw new Error('Scrubbed tape requires a redaction manifest');
+  if (Object.hasOwn(header, 'redaction')) {
+    const r = header.redaction!;
+    exactKeys(r, ['rules', 'count', 'policyVersion']);
+    if (
+      !Array.isArray(r.rules) ||
+      !r.rules.every((x) => typeof x === 'string') ||
+      !Number.isSafeInteger(r.count) ||
+      r.count < 0 ||
+      r.policyVersion !== '1'
+    )
+      throw new Error('Invalid redaction manifest');
   }
 }
-export async function readTape(path: string): Promise<Tape> {
-  const handle = await open(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
-  try {
-    const stat = await handle.stat();
-    if (!stat.isFile()) throw new Error('Tape must be a regular file');
-    if (stat.size > MAX_TAPE_BYTES) throw new Error('Tape exceeds 64 MiB size limit');
-    const chunks: Buffer[] = [];
-    let length = 0;
-    for (;;) {
-      const buffer = Buffer.alloc(Math.min(64 * 1024, MAX_TAPE_BYTES + 1 - length));
-      const { bytesRead } = await handle.read(buffer);
-      if (!bytesRead) break;
-      length += bytesRead;
-      if (length > MAX_TAPE_BYTES) throw new Error('Tape exceeds 64 MiB size limit');
-      chunks.push(buffer.subarray(0, bytesRead));
-    }
-    return parseTape(
-      new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(chunks)),
-    );
-  } finally {
-    await handle.close();
-  }
+export function validateResult(result: Result): void {
+  exactKeys(result, ['type', 'failure']);
+  if (result.type !== 'result') throw new Error('Invalid result');
+  validateFailure(result.failure);
 }
+export function validateCall(call: Call, seq: number, version = 1): void {
+  if (
+    !call ||
+    call.type !== 'call' ||
+    call.seq !== seq ||
+    !kinds.includes(call.kind) ||
+    typeof call.name !== 'string' ||
+    !call.name
+  )
+    throw new Error('Invalid call sequence');
+  exactKeys(call, [
+    'type',
+    'seq',
+    'kind',
+    'name',
+    'input',
+    'inputHash',
+    'structuralHash',
+    'outcome',
+  ]);
+  const digest = hashes(call.kind, call.name, call.input, version);
+  if (call.inputHash !== digest.inputHash || call.structuralHash !== digest.structuralHash)
+    throw new Error('Invalid input hashes');
+  validateOutcome(call.outcome);
+}
+export {
+  sealTape,
+  parseTape,
+  writeTape,
+  readTape,
+  iterateTape,
+  verifyTapeFile,
+  traceDiffFiles,
+  writeTapeRecords,
+  archiveTape,
+  restoreArchive,
+} from './io.js';
+export type { TapeRecord, TapeIOOptions } from './io.js';
+
 export interface Divergence {
+  agentName?: string;
+  route?: string[];
   callName?: string;
   kind?: Kind;
   step: number;

@@ -1,6 +1,6 @@
 {
   "name": "agenttape",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "description": "Deterministic fix verification for coding agents",
   "license": "Apache-2.0",
@@ -14,7 +14,7 @@
   "scripts": {
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty false",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs && npm run test:vitest",
     "demo": "npm run build && node examples/demo.mjs",
     "check": "npm test && npm run test:packages && npm run demo:workflow && npm run docs:check",
     "test:packages": "npm run build && node scripts/package-smoke.mjs",
@@ -23,11 +23,14 @@
     "format:check": "prettier --check .",
     "pack": "npm run build && node scripts/pack.mjs",
     "release:check": "npm run check && npm run format:check && node scripts/release-check.mjs",
-    "docs:check": "node scripts/docs-check.mjs"
+    "docs:check": "node scripts/docs-check.mjs",
+    "test:vitest": "vitest run",
+    "lint": "npm run typecheck && npm run format:check"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
     "prettier": "3.10.3",
-    "typescript": "~7.1.2"
+    "typescript": "~7.1.2",
+    "vitest": "5.1.2"
   }
 }
