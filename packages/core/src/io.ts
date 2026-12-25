@@ -607,7 +607,7 @@ export async function traceDiffFiles(
         } else if (canonical(x ?? null) !== canonical(y ?? null)) {
           const call = x?.type === 'call' ? x : y?.type === 'call' ? y : null;
           difference = {
-            route: [...route],
+            route: call && x?.type !== 'call' ? [...route, call.name].slice(-3) : [...route],
             ...(agentName ? { agentName } : {}),
             step: index,
             field: index === -1 ? 'header' : call ? 'call' : 'result',

@@ -75,6 +75,24 @@ it('retains agent name and route on result and missing-call diffs', async () => 
   });
 
   expect(command(['diff', a, b, '--quiet']).stdout).toContain('repo-fixer');
+  const extra = join(dir, 'extra.tape.jsonl');
+  await writeTape(
+    extra,
+    await record(
+      async (s) => {
+        await s.wrapTool('read', () => 42)(null);
+        await s.wrapTool('extra', () => null)(null);
+      },
+      undefined,
+      'repo-fixer',
+    ),
+  );
+  expect(await traceDiffFiles(a, extra)).toMatchObject({
+    agentName: 'repo-fixer',
+    route: ['read', 'extra'],
+    callName: 'extra',
+    field: 'call',
+  });
 });
 it('records to disk and verifies without returning all call payloads', async () => {
   const path = join(dir, 'a.tape.jsonl');
