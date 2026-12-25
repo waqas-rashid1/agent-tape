@@ -522,7 +522,8 @@ async function transformArchive(
       createWriteStream(temp, { flags: 'wx', mode: 0o600 }),
     );
     if (decompress) await verifyTapeFile(temp, { maxBytes });
-    const file = await open(temp, 'r');
+    // Windows FlushFileBuffers requires a handle opened for writing.
+    const file = await open(temp, 'r+');
     try {
       await file.sync();
     } finally {
