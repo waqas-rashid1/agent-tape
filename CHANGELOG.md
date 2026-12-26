@@ -4,6 +4,10 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Added
+
+- First-integration TypeScript tutorial for published v0.2.0, with an offline fake model, a saved failure tape, frozen replay and fix verification.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

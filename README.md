@@ -10,7 +10,7 @@ Fix verification for coding agents — a deterministic flight recorder.
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22%20%7C%2024-417e38)](docs/getting-started.md)
 
-[Get started](docs/getting-started.md) · [API](docs/api.md) · [CI integration](docs/ci.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
+[Get started](docs/getting-started.md) · [First TypeScript integration](docs/tutorials/first-integration.md) · [API](docs/api.md) · [CI integration](docs/ci.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 
 </div>
 
