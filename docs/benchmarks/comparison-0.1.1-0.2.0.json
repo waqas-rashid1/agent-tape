@@ -1,0 +1,86 @@
+{
+  "node": "v22.22.3",
+  "platform": "linux",
+  "arch": "x64",
+  "method": "3 isolated processes per version; median. RSS is whole-worker high-water mark, not incremental heap. No live model calls.",
+  "baseline": {
+    "median": {
+      "record1000Ms": 63.80791900000001,
+      "direct1000Ms": 0.8554540000000088,
+      "recordOverhead1000Ms": 62.89278200000001,
+      "replay10000Ms": 745.3216120000001,
+      "diff5000Ms": 337.051547,
+      "peakRssMiB": 145.8203125,
+      "tapeBytes": 2876864
+    },
+    "samples": [
+      {
+        "record1000Ms": 63.80791900000001,
+        "direct1000Ms": 0.9151370000000014,
+        "recordOverhead1000Ms": 62.89278200000001,
+        "replay10000Ms": 763.737831,
+        "diff5000Ms": 337.051547,
+        "peakRssMiB": 145.8203125,
+        "tapeBytes": 2876864
+      },
+      {
+        "record1000Ms": 62.252185999999995,
+        "direct1000Ms": 0.8159690000000097,
+        "recordOverhead1000Ms": 61.436216999999985,
+        "replay10000Ms": 729.420626,
+        "diff5000Ms": 319.68305699999996,
+        "peakRssMiB": 142.65625,
+        "tapeBytes": 2876864
+      },
+      {
+        "record1000Ms": 75.452664,
+        "direct1000Ms": 0.8554540000000088,
+        "recordOverhead1000Ms": 74.59720999999999,
+        "replay10000Ms": 745.3216120000001,
+        "diff5000Ms": 370.5412819999999,
+        "peakRssMiB": 146.96484375,
+        "tapeBytes": 2876864
+      }
+    ]
+  },
+  "candidate": {
+    "median": {
+      "record1000Ms": 48.67425999999999,
+      "direct1000Ms": 0.8361069999999984,
+      "recordOverhead1000Ms": 47.70237499999999,
+      "replay10000Ms": 480.27995300000003,
+      "diff5000Ms": 200.73397099999988,
+      "peakRssMiB": 128.2578125,
+      "tapeBytes": 2876864
+    },
+    "samples": [
+      {
+        "record1000Ms": 63.723619,
+        "direct1000Ms": 0.8361069999999984,
+        "recordOverhead1000Ms": 62.887512,
+        "replay10000Ms": 565.0012530000001,
+        "diff5000Ms": 240.53303299999993,
+        "peakRssMiB": 128.2578125,
+        "tapeBytes": 2876864
+      },
+      {
+        "record1000Ms": 48.67425999999999,
+        "direct1000Ms": 0.9718850000000003,
+        "recordOverhead1000Ms": 47.70237499999999,
+        "replay10000Ms": 480.27995300000003,
+        "diff5000Ms": 200.73397099999988,
+        "peakRssMiB": 127.7109375,
+        "tapeBytes": 2876864
+      },
+      {
+        "record1000Ms": 39.988873000000005,
+        "direct1000Ms": 0.46444199999999825,
+        "recordOverhead1000Ms": 39.52443100000001,
+        "replay10000Ms": 440.36593300000004,
+        "diff5000Ms": 199.67329699999993,
+        "peakRssMiB": 130.00390625,
+        "tapeBytes": 2876864
+      }
+    ]
+  }
+}

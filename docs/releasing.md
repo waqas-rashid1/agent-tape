@@ -4,7 +4,7 @@ The repository uses one version for root, @agent-tape/core and @agent-tape/cli, 
 
 ## Current release status
 
-As of 2026-12-24, version 0.1.0 is published on GitHub and npm. Downloaded assets and fresh public npm installations passed CLI, TypeScript and replay-verdict checks. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. Initial publication was interactive; the first actual OIDC publication and provenance verification remain a future-version release gate. The first-time steps below are retained for recovery and ownership handover.
+As of 2026-12-24, v0.1.1 is published on GitHub and npm. Its GitHub OIDC publication succeeded, and fresh npm installations, CLI behavior, TypeScript declarations, replay verdicts, registry signatures and provenance attestations were verified. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. The first-time steps below are retained for recovery and ownership handover.
 
 ## Maintainer preparation
 
@@ -56,3 +56,7 @@ If core publishes and CLI fails, correct authentication/configuration and rerun 
 ## Rollback and response
 
 Preserve affected tapes and exact versions privately. Disable an unsafe release workflow if necessary, inform users through a security advisory or issue as appropriate, and publish a corrected patch. Use npm deprecation to explain broken versions; do not promise that unpublish is available or erase existing evidence. Document incident scope, workaround and upgrade path. Main remains protected throughout normal release work.
+
+## Verified publication
+
+v0.1.1 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The maintainer has authorized v0.2.0 publication. Its [release notes](releases/v0.2.0.md) describe the verification gates; a version bump or GitHub release alone does not prove npm publication.

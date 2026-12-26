@@ -1,0 +1,11 @@
+{
+  "targetMiB": 50,
+  "calls": 1600,
+  "writeMs": 1345.278131,
+  "verifyMs": 1200.413088,
+  "diffMs": 2332.117445,
+  "tapeBytes": 52994545,
+  "deduplicatedBytes": 780938,
+  "archiveBytes": 80094,
+  "peakRssMiB": 124.63671875
+}

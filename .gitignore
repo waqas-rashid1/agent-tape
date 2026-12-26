@@ -10,3 +10,5 @@ artifacts/
 !test/fixtures/*.tape.jsonl
 work/
 .agenttape-*.tmp
+*.tape.jsonl.blobs/
+*.zst
