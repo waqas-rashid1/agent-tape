@@ -4,6 +4,10 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Fixed
+
+- Accept npm 12 workspace pack results in package smoke tests and release archive generation, while retaining npm 10/11 compatibility. Reported by [@Anshieee in #13](https://github.com/waqas-rashid1/agent-tape/pull/13).
+
 ### Added
 
 - Local MCP wrapper example showing successful and failed tool calls, frozen replay, and strict matching without credentials.

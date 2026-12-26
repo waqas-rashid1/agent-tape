@@ -3,9 +3,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { npm } from './npm-command.mjs';
+import { packResults } from './pack-result.mjs';
 const directory = await mkdtemp(join(tmpdir(), 'agenttape-consumer-'));
 try {
-  const packages = JSON.parse(
+  const packages = packResults(
     npm([
       'pack',
       '--workspace',

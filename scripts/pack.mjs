@@ -2,8 +2,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { npm } from './npm-command.mjs';
+import { packResults } from './pack-result.mjs';
 await mkdir('artifacts', { recursive: true });
-const packages = JSON.parse(
+const packages = packResults(
   npm([
     'pack',
     '--workspace',
