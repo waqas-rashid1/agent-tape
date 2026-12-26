@@ -17,4 +17,9 @@ See [getting started](https://github.com/waqas-rashid1/agent-tape/blob/main/docs
 
 Node.js 22+. Apache-2.0.
 
-The v0.2.0 source adds integrity-only `verify TAPE`, `--match`, partial verification, `diff --html/--json/--quiet/--format github-md`, `scrub`, `archive`, `restore`, `init` and `doctor`. Read the [upgrade contract](https://github.com/waqas-rashid1/agent-tape/blob/main/docs/upgrade-0.2.md) for limits. v0.2.0 is not yet published.
+Version 0.2.0 adds integrity-only `verify TAPE`, `--match`, partial verification, `diff --html/--json/--quiet/--format github-md`, `scrub`, `archive`, `restore`, `init` and `doctor`. Read the [upgrade contract](https://github.com/waqas-rashid1/agent-tape/blob/main/docs/upgrade-0.2.md) for limits.
+
+```sh
+npm install --save-exact @agent-tape/core@0.2.0 @agent-tape/cli@0.2.0
+npx agenttape --version
+```

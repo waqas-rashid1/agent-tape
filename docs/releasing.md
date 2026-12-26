@@ -4,7 +4,7 @@ The repository uses one version for root, @agent-tape/core and @agent-tape/cli, 
 
 ## Current release status
 
-As of 2026-12-24, v0.1.1 is published on GitHub and npm. Its GitHub OIDC publication succeeded, and fresh npm installations, CLI behavior, TypeScript declarations, replay verdicts, registry signatures and provenance attestations were verified. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. The first-time steps below are retained for recovery and ownership handover.
+As of 2026-12-25, v0.2.0 is published on GitHub and npm as `@agent-tape/core@0.2.0` and `@agent-tape/cli@0.2.0`. GitHub OIDC publication succeeded, and fresh npm installations, CLI behavior, TypeScript declarations, replay verdicts, registry signatures and provenance attestations were verified. The owner enabled account 2FA and configured both packages to trust waqas-rashid1/agent-tape, workflow publish.yml, environment npm. The first-time steps below are retained for recovery and ownership handover.
 
 ## Maintainer preparation
 
@@ -59,4 +59,4 @@ Preserve affected tapes and exact versions privately. Disable an unsafe release 
 
 ## Verified publication
 
-v0.1.1 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The maintainer has authorized v0.2.0 publication. Its [release notes](releases/v0.2.0.md) describe the verification gates; a version bump or GitHub release alone does not prove npm publication.
+v0.2.0 was published through the GitHub OIDC workflow and both npm packages passed registry signature and provenance attestation verification. See the [release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.2.0). A version bump or GitHub release alone does not prove npm publication.

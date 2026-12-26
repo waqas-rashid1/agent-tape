@@ -4,6 +4,10 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ## [Unreleased]
 
+### Changed
+
+- Align README, getting-started, package READMEs and release docs with the published 0.2.0 packages.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

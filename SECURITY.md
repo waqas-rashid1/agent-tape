@@ -1,6 +1,6 @@
 # Security policy
 
-This is pre-1.0 software. Security fixes target the latest main revision; there are no supported older release lines yet.
+This is pre-1.0 software. Security fixes target the latest main revision and the current 0.2.x release line.
 
 Report vulnerabilities privately using [GitHub private vulnerability reporting](https://github.com/waqas-rashid1/agent-tape/security/advisories/new), which is enabled for this repository. Never post credentials, exploit details or private tapes publicly. If reporting is temporarily unavailable, contact repository owner @waqas-rashid1 through a private contact channel listed on their GitHub profile. If none is available, open an issue requesting a private reporting channel without technical vulnerability details.
 
@@ -10,6 +10,6 @@ Full replay freezes wrapped callbacks only. Imported modules and unwrapped orche
 
 SHA-256 seals provide integrity checks, not authenticity. A person who can rewrite a tape can reseal it. Keep artifacts in trusted storage. Tape files are synced and atomically published without overwrite using hard links, with POSIX mode 0600, but storage/OS access controls remain your responsibility. Keep credentials in a credential manager or CI secret store; never commit or paste tokens into issues or chat.
 
-## v0.2.0 source additions
+## v0.2.0 additions
 
-See the [unreleased upgrade contract](docs/upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
+See the [upgrade contract](docs/upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Existing v1 tapes remain supported.

@@ -41,6 +41,6 @@ Tapes may contain prompts, code, environment values, tool output and secrets. Re
 
 The current format is a completed-run recording, not a crash journal. If the process dies before capture completes, classify missing evidence as unverifiable. Never infer fixed from an absent tape.
 
-## v0.2.0 source additions
+## v0.2.0 additions
 
-See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
+See the [upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Existing v1 tapes remain supported.

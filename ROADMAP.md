@@ -21,8 +21,9 @@ Sequential, awaited JSON boundaries on Node 22/24; frozen replay; strict matchin
 - [x] Owner enables npm 2FA, publishes initial packages and configures trusted publishers.
 - [x] Verify public npm installation, CLI, TypeScript declarations and replay verdicts for 0.1.0.
 - [x] Publish v0.1.1 through GitHub OIDC and verify registry signatures and provenance attestations.
+- [x] Publish v0.2.0 through GitHub OIDC and verify registry signatures and provenance attestations.
 
-Release status verified on 2026-12-24. See [v0.1.1 release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1). The v0.2.0 upgrade remains unreleased.
+Release status verified on 2026-12-25. See [v0.2.0 release evidence](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.2.0).
 
 ## Next contributions
 
@@ -34,6 +35,6 @@ Release status verified on 2026-12-24. See [v0.1.1 release evidence](https://git
 
 ## Design work before broader support
 
-The v0.2.0 source branch adds streaming file integrity/diff, optional sidecars, archives, collected-stream helpers, diagnostics and onboarding. See [the upgrade contract](docs/upgrade-0.2.md). Disk-backed replay, true streaming transport fidelity, concurrent call scheduling, crash recovery and filesystem overlays still need explicit format/semantics design. Current rejection/limits are intentional; do not silently relax them.
+Published v0.2.0 adds streaming file integrity/diff, optional sidecars, archives, collected-stream helpers, diagnostics and onboarding. See [the upgrade contract](docs/upgrade-0.2.md). Disk-backed replay, true streaming transport fidelity, concurrent call scheduling, crash recovery and filesystem overlays still need explicit format/semantics design. Current rejection/limits are intentional; do not silently relax them.
 
 The 90-day non-goals in README continue to apply. No dashboard, durable runtime, cloud sandbox, gateway, memory service or full eval product is planned in this phase.

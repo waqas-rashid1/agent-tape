@@ -34,12 +34,12 @@ Use `--timeout-ms` for a different per-run deadline. A candidate that times out 
 
 ## Cannot install from npm
 
-Check the release notes: registry publication may not be available yet. Use a source checkout or both matching release tarballs. Do not mix CLI/core versions. `npx --no-install agenttape` uses the local installation and avoids fetching an unrelated package named agenttape.
+Confirm that `@agent-tape/core` and `@agent-tape/cli` are installed at the same published version, currently 0.2.0. Use a source checkout or both matching release tarballs if the registry is unavailable. Do not mix CLI/core versions. `npx --no-install agenttape` uses the local installation and avoids fetching an unrelated package named agenttape.
 
 ## Help and private data
 
 Use Discussions for questions and the bug form for minimal synthetic reproductions. Include OS, Node version, package version, command, profile and exact verdict. Send security details through private vulnerability reporting. Never attach credentials or private tapes publicly.
 
-## v0.2.0 source additions
+## v0.2.0 additions
 
-See the [unreleased upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Published v0.1.1 behavior is unchanged.
+See the [upgrade contract](upgrade-0.2.md) for new APIs and commands, legacy compatibility, streaming limits, redaction restrictions and remaining design work. Existing v1 tapes remain supported.

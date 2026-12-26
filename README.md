@@ -9,6 +9,7 @@ Fix verification for coding agents — a deterministic flight recorder.
 [![CI](https://github.com/waqas-rashid1/agent-tape/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/waqas-rashid1/agent-tape/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Node.js](https://img.shields.io/badge/node-22%20%7C%2024-417e38)](docs/getting-started.md)
+[![npm](https://img.shields.io/npm/v/@agent-tape/cli)](https://www.npmjs.com/package/@agent-tape/cli)
 
 [Get started](docs/getting-started.md) · [API](docs/api.md) · [CI integration](docs/ci.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md)
 
@@ -19,9 +20,9 @@ AgentTape records a coding-agent run into a portable, sealed `.tape.jsonl` file.
 > Keep Langfuse for traces. Keep Inngest if you need durable execution.
 > Add AgentTape when you need to replay a coding failure exactly and prove the fix in CI.
 
-**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.1.1](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.1.1) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
+**Status:** pre-1.0, with a deliberately bounded contract: sequential, awaited JSON I/O on Node.js 22/24. [Version 0.2.0](https://github.com/waqas-rashid1/agent-tape/releases/tag/v0.2.0) is published on GitHub and npm, with fresh registry installation and replay checks verified. Review the [limits](#limits-you-should-know) before adopting.
 
-New commands below require **v0.2.0** or a source build; npm v0.1.1 does not include them. See the [v0.2.0 release notes](docs/releases/v0.2.0.md) and [upgrade contract and limits](docs/upgrade-0.2.md).
+Install `@agent-tape/core@0.2.0` and `@agent-tape/cli@0.2.0`. See the [v0.2.0 release notes](docs/releases/v0.2.0.md) and [upgrade contract and limits](docs/upgrade-0.2.md).
 
 ## Try it in three steps
 
@@ -82,7 +83,7 @@ npx --no-install agenttape diff before.tape.jsonl after.tape.jsonl
 
 Run the commands separately when your shell stops on nonzero exit codes. Tapes are never overwritten. CLI results are JSON on stdout; agent logs go to stderr. Each orchestration runs in a fresh child process with a configurable deadline. [CLI behavior and troubleshooting](docs/troubleshooting.md).
 
-## New in the v0.2.0 source branch
+## Commands added in v0.2.0
 
 ```sh
 # Scaffold a fake-model demo, test snippet and CI workflow in an empty directory.
@@ -178,7 +179,7 @@ CLI exit codes are **0** for a successful operation/fix, **1** for failure/diffe
 AgentTape is a local library/CLI. Install it in your application or CI runner; there is no server to deploy. Install the published packages in your Node.js 22/24 project:
 
 ```sh
-npm install --save-exact @agent-tape/core@0.1.1 @agent-tape/cli@0.1.1
+npm install --save-exact @agent-tape/core@0.2.0 @agent-tape/cli@0.2.0
 npx agenttape --version
 ```
 

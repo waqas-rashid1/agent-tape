@@ -30,4 +30,18 @@ for (const file of files) {
     }
   }
 }
+const stalePublishedClaims = [
+  ['README.md', /Version 0\.1\.1[\s\S]{0,80}published on GitHub and npm/],
+  ['README.md', /npm install --save-exact @agent-tape\/core@0\.1\.1/],
+  ['docs/getting-started.md', /@agent-tape\/core@0\.1\.1 @agent-tape\/cli@0\.1\.1/],
+  ['docs/getting-started.md', /v0\.2\.0, unreleased/],
+  ['packages/cli/README.md', /v0\.2\.0 is not yet published/],
+  ['ROADMAP.md', /v0\.2\.0 upgrade remains unreleased/],
+];
+for (const [file, pattern] of stalePublishedClaims) {
+  const content = await readFile(file, 'utf8');
+  if (pattern.test(content)) {
+    throw new Error(`Stale published-version claim in ${file}`);
+  }
+}
 console.log(`Checked local links in ${files.length} Markdown documents.`);
