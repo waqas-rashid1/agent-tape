@@ -207,7 +207,7 @@ async function main(): Promise<void> {
   if ([flags.has('--json'), quiet, !!format].filter(Boolean).length > 1)
     throw new Error('Choose one output format');
   reproduce =
-    'npx agenttape ' +
+    'npx --no-install agenttape ' +
     [command, ...process.argv.slice(3).filter((x) => x !== '--debug')].map(shellQuote).join(' ');
   if (profile !== 'strict' && profile !== 'structural') throw new Error('Invalid match profile');
   const timeoutString = flags.get('--timeout-ms') ?? '60000';

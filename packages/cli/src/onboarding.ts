@@ -61,8 +61,8 @@ export async function initProject(directory: string): Promise<{ files: string[];
     files: created,
     next: [
       'Install @agent-tape/core and @agent-tape/cli, then commit package-lock.json.',
-      'npx agenttape record agenttape/baseline.mjs agenttape/failure.tape.jsonl (expected exit 1)',
-      'npx agenttape verify agenttape/failure.tape.jsonl agenttape/baseline.mjs agenttape/candidate.mjs',
+      'npx --no-install agenttape record agenttape/baseline.mjs agenttape/failure.tape.jsonl (expected exit 1)',
+      'npx --no-install agenttape verify agenttape/failure.tape.jsonl agenttape/baseline.mjs agenttape/candidate.mjs',
       'Optional: install Vitest and include agenttape/replay.vitest.mjs in your test configuration.',
     ],
   };
