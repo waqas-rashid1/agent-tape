@@ -1,5 +1,5 @@
 import { it, expect, beforeEach, afterEach } from 'vitest';
-import { mkdtemp, rm, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, rm, readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -148,4 +148,37 @@ it('records optional agent identity and preserves it through replay', async () =
   expect(run('record', baseline, tape, '--agent-name', 'repo-fixer').status).toBe(1);
   expect(JSON.parse((await readFile(tape, 'utf8')).split('\n')[0]).agentName).toBe('repo-fixer');
   expect(run('verify', tape, baseline, candidate).status).toBe(0);
+});
+it('records and verifies modules and tapes in paths with spaces and non-ASCII characters', async () => {
+  const subDirName = 'café run';
+  const baselineName = 'base line café.mjs';
+  const candidateName = 'cand idate café.mjs';
+  const tapeName = 'recorded case café.tape.jsonl';
+  const workDir = join(dir, subDirName);
+  const baseline = join(workDir, baselineName);
+  const candidate = join(workDir, candidateName);
+  const tape = join(workDir, tapeName);
+  try {
+    await mkdir(workDir, { recursive: true });
+    await writeFile(
+      baseline,
+      "export async function run(session) {\n  const response = await session.wrapLlm('model.answer', () => '{\"answer\":42}')({prompt:'Return JSON'});\n  JSON.parse(response).answer.toUpperCase();\n}\n",
+    );
+    await writeFile(
+      candidate,
+      "export async function run(session) {\n  const response = await session.wrapLlm('model.answer', () => { throw new Error('Replay must freeze this call'); })({prompt:'Return JSON'});\n  String(JSON.parse(response).answer).toUpperCase();\n}\n",
+    );
+    const recorded = run('record', baseline, tape);
+    expect(recorded.status).toBe(1);
+    const expectedEntries = [baselineName, candidateName, tapeName].sort();
+    expect((await readdir(workDir)).sort()).toEqual(expectedEntries);
+    expect((await readdir(dir)).sort()).toEqual([subDirName]);
+    const verified = run('verify', tape, baseline, candidate, '--match', 'strict');
+    expect(verified.status).toBe(0);
+    expect(JSON.parse(verified.stdout).verdict).toBe('fixed');
+    expect((await readdir(workDir)).sort()).toEqual(expectedEntries);
+    expect((await readdir(dir)).sort()).toEqual([subDirName]);
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
 });
