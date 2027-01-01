@@ -58,6 +58,37 @@ it('scaffolds a runnable baseline and candidate without overwriting files', asyn
   ).toContain('Frozen model calls: 2');
   await expect(initProject(dir)).rejects.toThrow(/existing/);
 });
+it('displays local-only onboarding commands with recording exit guidance', async () => {
+  const expected = [
+    'npx --no-install agenttape record agenttape/baseline.mjs agenttape/failure.tape.jsonl (expected exit 1)',
+    'npx --no-install agenttape verify agenttape/failure.tape.jsonl agenttape/baseline.mjs agenttape/candidate.mjs',
+  ];
+  const sdkDir = join(dir, 'sdk project');
+  const cliDir = join(dir, 'cli project');
+  expect((await initProject(sdkDir)).next.slice(1, 3)).toEqual(expected);
+  const initialized = run('init', cliDir);
+  expect(initialized.status).toBe(0);
+  expect(JSON.parse(initialized.stdout).next.slice(1, 3)).toEqual(expected);
+  const workflow = await readFile(join(cliDir, '.github/workflows/agenttape.yml'), 'utf8');
+  expect(workflow).toContain(
+    'npx --no-install agenttape record agenttape/baseline.mjs agenttape/failure.tape.jsonl\n          status=$?\n          test "$status" -eq 1',
+  );
+  expect(workflow).toContain(
+    'npx --no-install agenttape verify agenttape/failure.tape.jsonl agenttape/baseline.mjs agenttape/candidate.mjs',
+  );
+});
+it('renders a local-only Markdown reproduction command without changing argument quoting', async () => {
+  const left = join(dir, "left's trace.tape.jsonl");
+  const right = join(dir, 'right trace.tape.jsonl');
+  await writeTape(left, await record((s) => s.wrapTool('tool', () => 'left')(null)));
+  await writeTape(right, await record((s) => s.wrapTool('tool', () => 'right')(null)));
+  const result = run('diff', left, right, '--format', 'github-md', '--debug');
+  expect(result.status).toBe(1);
+  const quotedLeft = "'" + left.replaceAll("'", "'\\''") + "'";
+  const quotedRight = "'" + right.replaceAll("'", "'\\''") + "'";
+  const command = `npx --no-install agenttape 'diff' ${quotedLeft} ${quotedRight} '--format' 'github-md'`;
+  expect(result.stdout.split('\n').find((line) => line.startsWith('npx '))).toBe(command);
+});
 it('doctor reports heuristic calls with file/line and stable workspace hash', async () => {
   await writeFile(
     join(dir, 'agent.ts'),

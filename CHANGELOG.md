@@ -12,6 +12,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 - Mark terminal TraceDiff values that are shortened to 240 characters with `… [truncated]`.
 - Accept `--help` and `-h` immediately after a known CLI subcommand, without reading inputs or running an agent.
+- Use `npx --no-install agenttape` in init guidance and GitHub Markdown reproduction commands.
 
 ## [0.4.0] - 2026-12-27
 
