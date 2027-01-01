@@ -11,6 +11,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 ### Fixed
 
 - Mark terminal TraceDiff values that are shortened to 240 characters with `… [truncated]`.
+- Accept `--help` and `-h` immediately after a known CLI subcommand, without reading inputs or running an agent.
 
 ## [0.4.0] - 2026-12-27
 
