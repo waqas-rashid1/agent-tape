@@ -1,6 +1,6 @@
 # CI integration
 
-AgentTape executes locally inside a Node CI job. There is no hosted AgentTape service to deploy. Both packages are published as v0.3.0. Use a source checkout or matching release packages; freeze dependency versions with a lockfile.
+AgentTape executes locally inside a Node CI job. There is no hosted AgentTape service to deploy. Both packages are published as v0.4.0. Use a source checkout or matching release packages; freeze dependency versions with a lockfile.
 
 ## Runnable example in this repository
 
@@ -39,10 +39,10 @@ Only fixed should satisfy a fix-verification gate. Do not use blanket success fa
 
 Tapes may contain prompts, code, environment values, tool output and secrets. Redact/allowlist consistently at capture boundaries, keep access restricted, choose short retention, and avoid public uploads. Seals detect accidental changes but are not proof of trusted origin. A tape downloaded from an untrusted PR remains untrusted even if sealed.
 
-In-memory `record()` and the published v0.3.0 CLI have no journal. SDK `recordFile()` journals completed calls; recovery yields an incomplete inspection copy, never fix evidence. If capture dies, classify missing or recovered evidence as unverifiable. Never infer fixed from an absent tape.
+In-memory `record()` has no journal; use `--file-backed` in v0.4.0 for journaling. SDK `recordFile()` journals completed calls; recovery yields an incomplete inspection copy, never fix evidence. If capture dies, classify missing or recovered evidence as unverifiable. Never infer fixed from an absent tape.
 
-## File-backed CI (v0.4.0 follow-up)
+## File-backed CI (v0.4.0)
 
 The source CLI adds `record AGENT TAPE --file-backed` and `verify TAPE BASELINE CANDIDATE --file-backed --match strict`. Keep the baseline and candidate in separate build directories as above. Both CLI paths use independent workers, reproduce the baseline first and keep violations even if caught. File-backed verify rejects incomplete/scrubbed evidence before importing modules. Its default decoded limit is 512 MiB with a 64 MiB per-record cap; the default in-memory CLI still refuses materialized evidence above 64 MiB.
 
-Use `--format github-md` to save verification output into a step summary. Do not feed compact file-run summaries to TraceDiff; compare genuine captured files. The published 0.3.0 CLI does not yet have these flags: build the source follow-up or call the published SDK `verifyFile()` in your own trusted harness. See [migration and limits](upgrade-0.3.md).
+Use `--format github-md` to save verification output into a step summary. Do not feed compact file-run summaries to TraceDiff; compare genuine captured files. Both v0.4.0 packages include these flags, or you can call the SDK `verifyFile()` in your own trusted harness. See [migration and limits](upgrade-0.3.md).
