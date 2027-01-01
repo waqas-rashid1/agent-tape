@@ -129,10 +129,28 @@ async function main(): Promise<void> {
     console.log(createRequire(import.meta.url)('../package.json').version);
     return;
   }
+  const counts: Record<string, number> = {
+    record: 2,
+    replay: 2,
+    verify: 3,
+    diff: 2,
+    'export-eval': 0,
+    scrub: 2,
+    archive: 2,
+    restore: 2,
+    recover: 2,
+    init: 0,
+    doctor: 0,
+  };
+  if (Object.hasOwn(counts, command) && args.length === 1 && ['--help', '-h'].includes(args[0]!)) {
+    console.log(usage);
+    return;
+  }
   const positional: string[] = [];
   const flags = new Map<string, string>();
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
+    if (arg === '-h') throw new Error('Invalid option: ' + arg);
     if (!arg.startsWith('--')) {
       positional.push(arg);
       continue;
@@ -162,19 +180,7 @@ async function main(): Promise<void> {
       throw new Error('Invalid option: ' + arg);
     flags.set(arg, args[++i]!);
   }
-  const counts: Record<string, number> = {
-    record: 2,
-    replay: 2,
-    verify: 3,
-    diff: 2,
-    'export-eval': 0,
-    scrub: 2,
-    archive: 2,
-    restore: 2,
-    recover: 2,
-    init: positional.length ? 1 : 0,
-    doctor: positional.length ? 1 : 0,
-  };
+  if (command === 'init' || command === 'doctor') counts[command] = positional.length ? 1 : 0;
   if (command === 'verify' && positional.length === 1) counts.verify = 1;
   if (!Object.hasOwn(counts, command) || positional.length !== counts[command])
     throw new Error(usage);
