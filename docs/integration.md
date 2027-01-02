@@ -10,7 +10,7 @@ Outer calls must be sequential and awaited. Use published v0.4.0 `parallelCalls`
 
 Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: 'answer-type' })` for stable application failure identity. Unannotated orchestration errors use span `orchestration`. A thrown wrapper error retains its boundary span.
 
-The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials.
+The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials. The [partial replay example](examples/partial.md) demonstrates live candidate model callbacks with frozen tools.
 
 ## Cross-branch verification
 
