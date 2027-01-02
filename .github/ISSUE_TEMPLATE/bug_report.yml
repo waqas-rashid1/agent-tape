@@ -9,11 +9,50 @@ body:
       description: Node version, OS, AgentTape revision, mode and match profile
     validations:
       required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Package versions (optional)
+      description: Installed `@agent-tape/core` and `@agent-tape/cli` versions, or write `source checkout`, `unsure`, or `N/A`.
+    validations:
+      required: false
+  - type: dropdown
+    id: replay-path
+    attributes:
+      label: Replay path (optional)
+      description: SDK or CLI execution path used when reproducing the issue.
+      options:
+        - Unsure / not applicable
+        - SDK (in-memory)
+        - SDK (file-backed)
+        - CLI (default in-memory)
+        - CLI (--file-backed)
+    validations:
+      required: false
+  - type: dropdown
+    id: input-state
+    attributes:
+      label: Input tape state (optional)
+      description: Whether the input tape is original, recovered, or scrubbed.
+      options:
+        - Unsure / not applicable
+        - Original
+        - Recovered
+        - Scrubbed
+    validations:
+      required: false
+  - type: textarea
+    id: command-exit
+    attributes:
+      label: Exact command and exit code (optional)
+      description: Command run and exit code when applicable. Omit secrets and private paths.
+    validations:
+      required: false
   - type: textarea
     id: reproduction
     attributes:
       label: Minimal reproduction
-      description: Commands and synthetic code only. Do not include secrets or private tapes.
+      description: Commands and synthetic code only. Never post secrets, credentials, or private tapes; do not upload real tapes. Report vulnerabilities through private vulnerability reporting. See [troubleshooting help and private data](https://github.com/waqas-rashid1/agent-tape/blob/main/docs/troubleshooting.md#help-and-private-data).
     validations:
       required: true
   - type: textarea
