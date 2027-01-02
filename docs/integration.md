@@ -12,6 +12,7 @@ Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: '
 
 - The [partial replay example](examples/partial.md) demonstrates live candidate model callbacks with frozen tools.
 - The [stream cancellation example](examples/stream-cancel.md) demonstrates pull-stream cancellation and frozen replay with `streamLlm`.
+- The [binary tool example](examples/binary-tool.md) shows how to preserve non-text tool bytes with `encodeBinary` and `decodeBinary`.
 - The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials.
 
 ## Cross-branch verification
