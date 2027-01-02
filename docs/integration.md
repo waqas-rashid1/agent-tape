@@ -6,11 +6,14 @@ Each wrapper takes an exact stable call name, a JSON-input → JSON-output callb
 
 Names distinguish ports; examples: `shell.npm-test`, `fs.readFile`, `git.status`, `mcp.github.search`, `model.responses`. All six wrappers use the same matcher; they do not spawn a shell, implement a filesystem overlay, connect MCP or invoke an SDK for you. Return exit status/stdout/stderr from shell callbacks and convert nonzero statuses to orchestration failures when relevant. Otherwise the shell result is successful JSON, not an exception.
 
-Outer calls must be sequential and awaited. Use published v0.4.0 `parallelCalls` for an explicit independent group. Nested wrappers, arbitrary concurrent calls, unsupported input/output values and calls still pending when orchestration returns invalidate a run. Application code must await every boundary; completed promises alone cannot prove that it did so. Sessions are single-use. JSON arrays and plain objects are supported; encode Buffer/Uint8Array as base64, Date as an explicit string, undefined as null, and streams through `streamLlm`/`streamBytes` or explicitly collected data. Capture preserves original exceptions. New recordings preserve supported built-in error prototypes, public name/message, stable failure identity and enumerable JSON fields such as code/errno/path/syscall. Custom prototypes, stacks, inherited fields and cause chains are not replayed. Unsupported enumerable metadata invalidates recording; normalize SDK-specific error objects or return an explicit JSON error result when needed. Non-Error throws are not a portable error contract. Use public error names/codes or explicit JSON results for custom-error control flow.
+Outer calls must be sequential and awaited. Use published v0.4.0 `parallelCalls` for an explicit independent group (see the [parallel group example](examples/parallel.md)). Nested wrappers, arbitrary concurrent calls, unsupported input/output values and calls still pending when orchestration returns invalidate a run. Application code must await every boundary; completed promises alone cannot prove that it did so. Sessions are single-use. JSON arrays and plain objects are supported; encode Buffer/Uint8Array as base64, Date as an explicit string, undefined as null, and streams through `streamLlm`/`streamBytes` or explicitly collected data. Capture preserves original exceptions. New recordings preserve supported built-in error prototypes, public name/message, stable failure identity and enumerable JSON fields such as code/errno/path/syscall. Custom prototypes, stacks, inherited fields and cause chains are not replayed. Unsupported enumerable metadata invalidates recording; normalize SDK-specific error objects or return an explicit JSON error result when needed. Non-Error throws are not a portable error contract. Use public error names/codes or explicit JSON results for custom-error control flow.
 
 Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: 'answer-type' })` for stable application failure identity. Unannotated orchestration errors use span `orchestration`. A thrown wrapper error retains its boundary span.
 
-The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials. The [binary tool example](examples/binary-tool.md) shows how to preserve non-text tool bytes with `encodeBinary` and `decodeBinary`.
+- The [partial replay example](examples/partial.md) demonstrates live candidate model callbacks with frozen tools.
+- The [stream cancellation example](examples/stream-cancel.md) demonstrates pull-stream cancellation and frozen replay with `streamLlm`.
+- The [binary tool example](examples/binary-tool.md) shows how to preserve non-text tool bytes with `encodeBinary` and `decodeBinary`.
+- The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials.
 
 ## Cross-branch verification
 
@@ -30,7 +33,7 @@ SDK: `new Session({ mode: 'counterfactual', tape, overrides: { 0: { ok: true, va
 
 CLI: `agenttape replay failure.tape.jsonl agent.mjs --mode counterfactual --overrides patches.json`.
 
-`patches.json` maps zero-based call indices to full replacement outcome envelopes. Both model overrides and tool patches replace complete JSON outcomes; they are not filesystem patches or JSON Patch operations. Requests still must match, and indices outside the tape are rejected. Counterfactual runs do not emit fix verdicts. `verify` intentionally accepts no overrides or live replay mode.
+`patches.json` maps zero-based call indices to full replacement outcome envelopes. Both model overrides and tool patches replace complete JSON outcomes; they are not filesystem patches or JSON Patch operations. Requests still must match, and indices outside the tape are rejected. Counterfactual runs do not emit fix verdicts. `verify` intentionally accepts no overrides or live replay mode. See the [counterfactual example](examples/counterfactual.md).
 
 ## v0.2.0 additions
 
