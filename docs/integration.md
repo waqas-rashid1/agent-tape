@@ -14,6 +14,7 @@ Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: '
 - The [stream cancellation example](examples/stream-cancel.md) demonstrates pull-stream cancellation and frozen replay with `streamLlm`.
 - The [binary tool example](examples/binary-tool.md) shows how to preserve non-text tool bytes with `encodeBinary` and `decodeBinary`.
 - The [tagged failure example](examples/tagged-failure.md) demonstrates stable application failure identity with `tagFailure` and `failureSignature`.
+- The [scrubbed sharing copy example](examples/scrub-sharing.md) shows how `scrubTape` creates an inspection-only copy that `verifyFile` refuses before running either orchestration.
 - The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials.
 
 ## Cross-branch verification
