@@ -24,4 +24,16 @@ Comparison uses three isolated Node processes per version and reports medians pl
 
 Streaming workloads generate repeated 32 KiB payloads and validate entire sealed artifacts under a 128 MiB old-space heap. They measure write, integrity verification, full identical-file diff, sidecar bytes and standalone zstd archive bytes. Memory budget is 300 MiB whole-process RSS, including buffers and Node overhead. This is deliberately highly compressible synthetic data; do not generalize its storage ratio to arbitrary repositories. v0.1.1 cannot load the 500 MiB case due to its 64 MiB file cap, so no fabricated baseline number is reported.
 
+## File-backed replay
+
+Build the candidate with `npm run build`, then run the bounded-heap benchmark:
+
+```sh
+node --max-old-space-size=128 benchmarks/file-session.mjs 70
+```
+
+Pass `--help` to print usage without allocating a workload or creating a temporary directory. The size defaults to 70 MiB and accepts integers from 1 to 500 MiB.
+
+The benchmark runs full baseline and candidate verification over synthetic 32 KiB outcomes and asserts zero live callbacks. Reported RSS is the whole-process peak, including Node overhead and file buffers, not incremental heap. The 300 MiB RSS assertion is a local stress check, not a universal CI threshold. Synthetic repeated payloads do not represent arbitrary model responses. See [file-backed replay](../docs/file-replay.md) and the [70 MiB local sample](../docs/benchmarks/file-replay-70mib.json).
+
 Vitest's performance smoke asserts workload counts, artifact bounds and a generous 15-second hang budget across changed modules. It does not use fragile millisecond thresholds as a universal CI performance SLA. Tests and benchmarks use no network, provider credentials or paid model calls. Benchmark JSON in docs/benchmarks records measurements from the local Linux/Node environment; GitHub CI exercises functional tests on Node 22/24 and Linux/macOS/Windows.
