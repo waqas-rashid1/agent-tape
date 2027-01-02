@@ -6,6 +6,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ### Added
 
+- Add an offline scrubbed sharing copy example demonstrating immutable source capture, redaction metadata without secret output, and `verifyFile` returning `cannot_reproduce` before invoking either orchestration.
 - Add an offline file overlay example showing when a parser fix can be verified and why an extra observation gives `cannot_judge`.
 
 ### Fixed
