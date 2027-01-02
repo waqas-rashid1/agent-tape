@@ -41,3 +41,26 @@ Maintainer: @waqas-rashid1. Release ownership and first-time npm setup are docum
 Ask questions in [Discussions](https://github.com/waqas-rashid1/agent-tape/discussions). Use issue forms for bugs/features. Follow [the Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [private channel](SECURITY.md), never in public issues. Contributions are accepted under Apache-2.0.
 
 New regressions use Vitest (`npm run test:vitest`); legacy node:test compatibility fixtures remain in `npm test`. Run `npm run lint` for TypeScript and formatting checks. Reproduce performance measurements using [benchmarks](benchmarks/README.md), and report workload, runtime and memory scope with any performance claim.
+
+### Focused test loop
+
+Tests import compiled package exports from `dist/`, so rebuild after editing TypeScript sources before running a single file:
+
+```sh
+npm run build
+npx vitest run test/cli-help.vitest.mjs
+node --test test/core.test.mjs
+```
+
+After changing public exports or package metadata, run the offline package smoke check:
+
+```sh
+npm run test:packages
+```
+
+Quick single-file runs do not replace the required pre-PR checks. Before opening a pull request, run:
+
+```sh
+npm run check
+npm run format:check
+```
