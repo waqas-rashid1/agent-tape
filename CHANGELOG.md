@@ -6,8 +6,13 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ### Added
 
-- Add an offline tagged failure example demonstrating stable `tagFailure`/`failureSignature` identity across message changes and divergence when `assertionId` or `span` changes.
+- Add an offline partial replay example showing live candidate model callbacks with frozen tool and baseline callbacks.
 - Add an offline file overlay example showing when a parser fix can be verified and why an extra observation gives `cannot_judge`.
+- Add an offline counterfactual example showing exploratory outcome overrides without claiming a verified fix.
+- Add an offline parallel task group example showing ordered success and failure envelopes with zero callbacks during full replay.
+- Add an offline pull-stream cancellation example demonstrating `streamLlm` `next`/`return` recording and zero live source openings during frozen replay.
+- Add an offline binary tool example preserving non-text bytes with `encodeBinary` and `decodeBinary` envelopes during capture and frozen replay.
+- Add an offline tagged failure example demonstrating stable `tagFailure`/`failureSignature` identity across message changes and divergence when `assertionId` or `span` changes.
 
 ### Fixed
 
