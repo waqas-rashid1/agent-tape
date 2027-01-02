@@ -8,6 +8,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 - Add an offline partial replay example showing live candidate model callbacks with frozen tool and baseline callbacks.
 - Add an offline file overlay example showing when a parser fix can be verified and why an extra observation gives `cannot_judge`.
+- Add an offline counterfactual example showing exploratory outcome overrides without claiming a verified fix.
 
 ### Fixed
 
