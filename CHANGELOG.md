@@ -12,6 +12,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 - Add an offline parallel task group example showing ordered success and failure envelopes with zero callbacks during full replay.
 - Add an offline pull-stream cancellation example demonstrating `streamLlm` `next`/`return` recording and zero live source openings during frozen replay.
 - Add an offline binary tool example preserving non-text bytes with `encodeBinary` and `decodeBinary` envelopes during capture and frozen replay.
+- Add an offline tagged failure example demonstrating stable `tagFailure`/`failureSignature` identity across message changes and divergence when `assertionId` or `span` changes.
 
 ### Fixed
 
