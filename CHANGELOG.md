@@ -6,6 +6,7 @@ All notable changes are documented here, following Keep a Changelog and Semantic
 
 ### Added
 
+- Add an offline tagged failure example demonstrating stable `tagFailure`/`failureSignature` identity across message changes and divergence when `assertionId` or `span` changes.
 - Add an offline file overlay example showing when a parser fix can be verified and why an extra observation gives `cannot_judge`.
 
 ### Fixed
