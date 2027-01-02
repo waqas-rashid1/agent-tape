@@ -6,7 +6,11 @@ import test from 'node:test';
 test('MCP example records complete requests and replays both outcomes without the client', () => {
   const demo = fileURLToPath(new URL('../examples/mcp.mjs', import.meta.url));
   const { captured, replay, verification, liveCalls } = JSON.parse(
-    execFileSync(process.execPath, [demo], { encoding: 'utf8' }),
+    execFileSync(process.execPath, [demo], {
+      encoding: 'utf8',
+      timeout: 15000,
+      maxBuffer: 1024 * 1024,
+    }),
   );
   const request = {
     server: 'local-inventory',
