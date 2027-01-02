@@ -10,7 +10,7 @@ Outer calls must be sequential and awaited. Use published v0.4.0 `parallelCalls`
 
 Use `tagFailure(error, 'parser.answer', { routeSuffix: '/answer', assertionId: 'answer-type' })` for stable application failure identity. Unannotated orchestration errors use span `orchestration`. A thrown wrapper error retains its boundary span.
 
-The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials.
+The [local MCP example](mcp-example.md) shows how to record and replay tool responses without credentials. The [partial replay example](examples/partial.md) demonstrates live candidate model callbacks with frozen tools.
 
 ## Cross-branch verification
 
@@ -30,7 +30,7 @@ SDK: `new Session({ mode: 'counterfactual', tape, overrides: { 0: { ok: true, va
 
 CLI: `agenttape replay failure.tape.jsonl agent.mjs --mode counterfactual --overrides patches.json`.
 
-`patches.json` maps zero-based call indices to full replacement outcome envelopes. Both model overrides and tool patches replace complete JSON outcomes; they are not filesystem patches or JSON Patch operations. Requests still must match, and indices outside the tape are rejected. Counterfactual runs do not emit fix verdicts. `verify` intentionally accepts no overrides or live replay mode.
+`patches.json` maps zero-based call indices to full replacement outcome envelopes. Both model overrides and tool patches replace complete JSON outcomes; they are not filesystem patches or JSON Patch operations. Requests still must match, and indices outside the tape are rejected. Counterfactual runs do not emit fix verdicts. `verify` intentionally accepts no overrides or live replay mode. See the [counterfactual example](examples/counterfactual.md).
 
 ## v0.2.0 additions
 

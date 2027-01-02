@@ -29,7 +29,18 @@ const text = await read({ path: 'src/index.ts' });
 
 ## Verification
 
-`verify(tape, baseline, candidate, profile = 'strict') → Promise<VerdictResult>` first reproduces the baseline, then judges the candidate with full frozen I/O. It snapshots its input tape. In-process SDK calls share module/global state and have no built-in orchestration timeout; use the CLI when separate processes and deadlines are needed.
+`verify(tape, baseline, candidate, profile = 'strict', mode = 'full') → Promise<VerdictResult>` snapshots the tape and always reproduces the baseline in `'full'` mode. The profile (`'strict'` or `'structural'`) applies to both runs. The fifth argument controls only the candidate:
+
+- `'full'` replays recorded model and tool results.
+- `'partial'` runs the candidate's model callbacks live. Tool calls still have to match the tape and use recorded results.
+
+```ts
+const result = await verify(tape, baseline, candidate, 'strict', 'partial');
+```
+
+A callback that contacts a model provider can incur charges. Use a fake model callback to keep this example offline. Verification rejects `'counterfactual'` mode with `cannot_judge`.
+
+In-process SDK calls share module/global state and have no built-in orchestration timeout; use the CLI when separate processes and deadlines are needed.
 
 Results contain `verdict` and `message`; unrecorded calls also include exact `callName`. Verdicts: `still_failing`, `fixed`, `diverged`, `cannot_judge`, `cannot_reproduce`. Only a baseline with a reproducible recorded failure can support `fixed`. All recorded calls must be consumed, and no boundary violation may occur. Counterfactual overrides are intentionally unavailable to verification.
 
